@@ -1,0 +1,17 @@
+# Runtime dependencies. Compile with:
+#   pip-compile --generate-hashes --strip-extras -o requirements.txt requirements.in
+Django==6.1.4
+djangorestframework
+drf-spectacular
+psycopg[binary]
+redis
+gunicorn
+django-environ
+argon2-cffi
+django-otp
+qrcode
+django-axes
+Pillow
+nh3
+django-storages[s3]
+sentry-sdk

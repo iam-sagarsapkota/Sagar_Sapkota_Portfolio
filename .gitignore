@@ -1,0 +1,46 @@
+# ── Private, never committed ─────────────────────────────
+# Work log / documentation kept only on the owner's machine
+private-docs/
+*.docx
+~$*.docx
+
+# Secrets (R3) — only .env.example is committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ── Python ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+backend/staticfiles/
+backend/media/
+
+# ── Node ─────────────────────────────────────────────────
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+
+# ── OS / editors ─────────────────────────────────────────
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# ── Backups ──────────────────────────────────────────────
+*.sql
+*.sql.gz
+*.age

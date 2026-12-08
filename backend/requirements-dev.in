@@ -1,0 +1,9 @@
+# Dev / CI tooling, constrained to the runtime pins.
+-c requirements.txt
+pytest
+pytest-django
+pytest-cov
+factory-boy
+ruff
+bandit
+pip-audit
