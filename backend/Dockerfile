@@ -16,6 +16,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     DJANGO_SETTINGS_MODULE=config.settings.prod
 
+# Pull in Debian security fixes released since the base image was built (Trivy gate in CI).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system app && useradd --system --gid app --home-dir /app --shell /usr/sbin/nologin app
 WORKDIR /app
 
@@ -23,7 +25,8 @@ COPY --from=builder /wheels /wheels
 COPY --from=builder /wheels-dev /wheels-dev
 RUN pip install --no-index --find-links=/wheels /wheels/* \
     && if [ -n "$(ls -A /wheels-dev)" ]; then pip install --no-index --find-links=/wheels-dev --find-links=/wheels /wheels-dev/*; fi \
-    && rm -rf /wheels /wheels-dev
+    && rm -rf /wheels /wheels-dev \
+    && python -m pip uninstall -y pip  # not needed at runtime; its vendored libs carry CVEs
 
 COPY --chown=app:app . .
 # collectstatic at build time with prod settings; the values below are
