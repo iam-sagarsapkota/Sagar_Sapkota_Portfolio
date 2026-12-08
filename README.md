@@ -7,7 +7,7 @@ is hard-coded). The full specification is in
 
 | Part | Stack |
 |------|-------|
-| Backend | Django 6.1.4, DRF, PostgreSQL 17, Redis 7, Gunicorn, django-otp, django-axes |
+| Backend | Django 6.1.4, DRF, PostgreSQL 17, Redis 8, Gunicorn, django-otp, django-axes |
 | Frontend | React 19.3, Vite 8, TypeScript (strict), Tailwind CSS 4, React Router 8, TanStack Query, Motion, React Three Fiber |
 | Infra | Docker Compose, nginx (non-root), Cloudflare Tunnel, R2, GitHub Actions |
 
