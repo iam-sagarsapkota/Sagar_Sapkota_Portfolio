@@ -3,10 +3,12 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.core.sitemap import sitemap
 from apps.core.views import health
 
 urlpatterns = [
     path("health/", health, name="health"),
+    path("sitemap.xml", sitemap, name="sitemap"),
     path("api/v1/", include("config.api_urls")),
     path(settings.DJANGO_ADMIN_URL, admin.site.urls),
 ]

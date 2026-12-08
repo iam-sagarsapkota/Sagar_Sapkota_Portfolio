@@ -19,7 +19,6 @@ CSRF_TRUSTED_ORIGINS = ["https://sagarsapkota.work", "https://www.sagarsapkota.w
 # HTTPS (TLS terminates at Cloudflare; trust its forwarded proto header only)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
-SECURE_REDIRECT_EXEMPT = [r"^health/$"]  # internal container health checks
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=3600)  # raise to 63072000 after testing
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True

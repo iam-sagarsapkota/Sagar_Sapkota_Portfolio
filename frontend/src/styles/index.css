@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/wdth.css"; /* wght 200–800 + wdth 75–100 */
+@import "@fontsource-variable/instrument-sans";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Design tokens ─────────────────────────────────────────────
+   Primary/accent are overwritten at runtime from SiteSettings. */
+:root {
+  --c-primary: #4b55d6;
+  --c-accent: #b86e00;
+  --c-bg: #f4f3fb;
+  --c-surface: rgb(255 255 255 / 0.62);
+  --c-surface-solid: #ffffff;
+  --c-line: rgb(26 28 58 / 0.12);
+  --c-ink: #1a1c3a;
+  --c-muted: #555a82;
+  --c-grid: rgb(26 28 58 / 0.05);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --c-primary: var(--brand-primary, #8b9cff);
+  --c-accent: var(--brand-accent, #ffb547);
+  --c-bg: #12143a;
+  --c-surface: rgb(30 33 80 / 0.55);
+  --c-surface-solid: #1e2150;
+  --c-line: rgb(236 237 255 / 0.1);
+  --c-ink: #ecedff;
+  --c-muted: #a3a8d4;
+  --c-grid: rgb(139 156 255 / 0.06);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-primary: var(--c-primary);
+  --color-accent: var(--c-accent);
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-solid: var(--c-surface-solid);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    /* blueprint grid: the "system diagram" motif of the hero, kept faint */
+    background-image:
+      linear-gradient(var(--c-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+    background-attachment: fixed;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--c-accent); color: #1a1c3a; }
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .glass {
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+  .container-page {
+    width: min(100% - 2.5rem, 72rem);
+    margin-inline: auto;
+  }
+  .section {
+    padding-block: clamp(4.5rem, 10vw, 8rem);
+  }
+  .section-title {
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 650;
+    font-stretch: 90%;
+    max-width: 20ch;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.35rem;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .btn-primary {
+    background: var(--c-accent);
+    color: #1a1c3a;
+  }
+  .btn-primary:hover { background: color-mix(in oklab, var(--c-accent) 85%, white); }
+  .btn-ghost {
+    border: 1px solid var(--c-line);
+    color: var(--c-ink);
+  }
+  .btn-ghost:hover { border-color: var(--c-primary); color: var(--c-primary); }
+  .prose-safe p { margin-block: 0 1em; }
+  .prose-safe a { color: var(--c-primary); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-safe ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 1em; }
+  .prose-safe ol { list-style: decimal; padding-left: 1.25rem; margin-bottom: 1em; }
+  .prose-safe h2, .prose-safe h3 { margin: 1.5em 0 0.5em; font-weight: 650; }
+  .prose-safe h2 { font-size: 1.6rem; }
+  .prose-safe h3 { font-size: 1.3rem; }
+  .prose-safe blockquote { border-left: 3px solid var(--c-accent); padding-left: 1rem; color: var(--c-muted); }
+  .prose-safe pre { background: var(--c-surface-solid); padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+  .field {
+    width: 100%;
+    border-radius: 0.6rem;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface-solid);
+    padding: 0.65rem 0.85rem;
+    color: var(--c-ink);
+  }
+  .field:focus-visible { outline-offset: 0; }
+  .label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .field-error { color: #ff6b8b; font-size: 0.8125rem; margin-top: 0.3rem; }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* Custom cursor (desktop pointer only) */
+@media (pointer: fine) {
+  .has-custom-cursor, .has-custom-cursor a, .has-custom-cursor button { cursor: none; }
+}

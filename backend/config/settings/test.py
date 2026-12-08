@@ -11,7 +11,8 @@ TURNSTILE_SECRET_KEY = "test-turnstile-secret"
 TURNSTILE_SITE_KEY = "test-turnstile-site"
 
 DATABASES = {
-    "default": env.db("DATABASE_URL", default="sqlite:///:memory:"),
+    # Never the app DATABASE_URL from .env; CI sets TEST_DATABASE_URL to Postgres.
+    "default": env.db("TEST_DATABASE_URL", default="sqlite:///:memory:"),
 }
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 SESSION_ENGINE = "django.contrib.sessions.backends.db"

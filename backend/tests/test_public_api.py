@@ -34,6 +34,7 @@ def test_site_hides_private_fields(api):
     assert "secret-inbox" not in str(body)
     assert body["profile"]["public_email"] == "hello@example.com"
     assert body["profile"]["phone"] is None
+    assert body["turnstile_site_key"] == "test-turnstile-site"
 
 
 def test_site_shows_phone_only_when_enabled(api):
@@ -124,3 +125,13 @@ def test_public_responses_are_cacheable(api):
     resp = api.get("/api/v1/public/skills/")
     assert "s-maxage" in resp["Cache-Control"]
     assert "Set-Cookie" not in resp.headers
+
+
+def test_sitemap_lists_only_published(api):
+    from django.utils import timezone
+
+    ProjectFactory(slug="shown")
+    ProjectFactory(slug="secret", is_published=False)
+    BlogPostFactory(slug="live-post", is_published=True, published_at=timezone.now())
+    body = api.get("/sitemap.xml").content.decode()
+    assert "/projects/shown" in body and "secret" not in body and "/blog/live-post" in body

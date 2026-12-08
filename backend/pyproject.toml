@@ -8,7 +8,7 @@ DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
 testpaths = ["tests"]
 addopts = "-q --strict-markers --cov=apps --cov-report=term-missing:skip-covered --cov-fail-under=85"
-filterwarnings = ["ignore::DeprecationWarning:botocore.*"]
+filterwarnings = ["ignore::DeprecationWarning:botocore.*", "ignore:No directory at:UserWarning"]
 
 [tool.coverage.run]
 omit = ["*/migrations/*", "*/management/commands/setup_totp.py"]

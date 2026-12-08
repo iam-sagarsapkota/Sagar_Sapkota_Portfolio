@@ -32,6 +32,17 @@ def _session_store(key: str) -> SessionBase:
     return engine(session_key=key)
 
 
+def _qr_data_uri(text: str) -> str:
+    import base64
+    import io
+
+    import qrcode
+
+    buf = io.BytesIO()
+    qrcode.make(text, box_size=6, border=2).save(buf)
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def _me(user) -> dict:
     if not user or not user.is_authenticated:
         return {"authenticated": False, "otp_verified": False, "username": None}
@@ -173,7 +184,10 @@ class DeviceListView(APIView):
         device = TOTPDevice.objects.create(user=request.user, name=name, confirmed=False)
         log_action(request, "otp_device_started", request.user)
         # The secret is shown once, only to an already-verified staff session.
-        return Response({"id": device.id, "config_url": device.config_url}, status=status.HTTP_201_CREATED)
+        return Response(
+            {"id": device.id, "config_url": device.config_url, "qr_png": _qr_data_uri(device.config_url)},
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class DeviceConfirmView(APIView):

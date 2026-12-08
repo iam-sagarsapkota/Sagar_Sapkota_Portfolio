@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_sha:
+        description: "Commit SHA (image tag) to deploy to production"
+        required: false
+
+# Least privilege by default; jobs widen only what they need.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_DB: test, POSTGRES_USER: test, POSTGRES_PASSWORD: test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test" --health-interval 5s --health-retries 10
+    defaults: { run: { working-directory: backend } }
+    env:
+      TEST_DATABASE_URL: postgres://test:test@localhost:5432/test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.14", cache: pip, cache-dependency-path: "backend/requirements*.txt" }
+      - run: pip install --require-hashes -r requirements.txt && pip install --require-hashes -r requirements-dev.txt
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Tests (≥85% coverage)
+        run: pytest
+      - name: No missing migrations
+        run: DJANGO_SETTINGS_MODULE=config.settings.test python manage.py makemigrations --check --dry-run
+      - name: Deploy check (prod settings, must be clean)
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DJANGO_SECRET_KEY: ci-only-placeholder-not-a-secret-0123456789abcdefghijklmnop
+          DJANGO_ADMIN_URL: ci-hidden-admin/
+          IP_HASH_SALT: ci
+          TURNSTILE_SECRET_KEY: ci
+          TURNSTILE_SITE_KEY: ci
+          EMAIL_HOST: smtp.invalid
+          DATABASE_URL: postgres://test:test@localhost:5432/test
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Dependency audit
+        run: pip-audit --strict -r requirements.txt
+      - name: Bandit
+        run: bandit -q -c pyproject.toml -r apps config
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - name: Icon registries match backend allow-lists
+        run: python3 ../scripts/check_icon_registry.py
+
+  secrets-and-sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: semgrep
+        run: |
+          python3 -m pip install --quiet semgrep==1.188.0
+          semgrep scan --config p/django --config p/react --config p/secrets --error --metrics=off
+
+  images:
+    needs: [backend, frontend, secrets-and-sast]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - { name: backend, context: backend, file: backend/Dockerfile, target: runtime }
+          - { name: frontend, context: ., file: frontend/Dockerfile, target: runtime }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          load: true
+          tags: ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}:${{ github.sha }}
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push to GHCR (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}:${{ github.sha }}
+
+  deploy:
+    # Manual only, and gated by the "production" environment's required reviewers.
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_sha != ''
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TAG: ${{ inputs.deploy_sha }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh deploy@"$SSH_HOST" "cd /srv/portfolio && sed -i 's/^TAG=.*/TAG=$TAG/' .env && docker compose -f compose.prod.yml pull && docker compose -f compose.prod.yml up -d && sleep 20 && docker compose -f compose.prod.yml exec -T backend python -c \"import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/health/').read())\""
+      - name: Smoke test
+        run: curl -fsS https://sagarsapkota.work/health/ && curl -fsS -o /dev/null https://sagarsapkota.work/

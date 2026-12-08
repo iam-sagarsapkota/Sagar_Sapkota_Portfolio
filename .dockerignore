@@ -11,3 +11,7 @@ private-docs
 frontend/dist
 backend/staticfiles
 backend/media
+frontend/coverage
+frontend/playwright-report
+frontend/test-results
+backend/.coverage

@@ -113,6 +113,7 @@ def test_device_management(admin_client, totp_device):
 
     started = admin_client.post("/api/v1/auth/devices/", {"name": "Backup"}, format="json")
     assert started.status_code == 201 and started.json()["config_url"].startswith("otpauth://")
+    assert started.json()["qr_png"].startswith("data:image/png;base64,")
     new = TOTPDevice.objects.get(pk=started.json()["id"])
     assert (
         admin_client.post(f"/api/v1/auth/devices/{new.pk}/confirm/", {"token": "000000"}, format="json").status_code

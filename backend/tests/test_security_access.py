@@ -58,6 +58,13 @@ def test_admin_get_allowed_with_2fa(admin_client, url):
     assert admin_client.get(url).status_code == 200
 
 
+def test_health_bypasses_host_check(api, settings):
+    settings.ALLOWED_HOSTS = ["sagarsapkota.work"]
+    resp = api.get("/health/", HTTP_HOST="127.0.0.1:8000")
+    assert resp.status_code == 200 and resp.json() == {"status": "ok"}
+    assert api.get("/api/v1/public/site/", HTTP_HOST="evil.example").status_code == 400
+
+
 def test_health_reveals_nothing(api):
     resp = api.get("/health/")
     assert resp.status_code == 200

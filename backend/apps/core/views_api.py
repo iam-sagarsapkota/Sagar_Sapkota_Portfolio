@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.db.models import Count
 from django.db.models.functions import TruncDate
 from django.utils import timezone
@@ -30,6 +31,8 @@ class PublicSiteView(PublicAPIView):
             "settings": PublicSiteSettingsSerializer(SiteSettings.load()).data,
             "profile": PublicProfileSerializer(Profile.load()).data,
             "social_links": PublicSocialLinkSerializer(SocialLink.objects.filter(is_published=True), many=True).data,
+            # Public by design: Turnstile site keys are embedded in every page.
+            "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
         }
 
 

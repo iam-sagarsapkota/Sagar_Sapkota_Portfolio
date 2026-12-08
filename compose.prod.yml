@@ -1,0 +1,76 @@
+# Production. No ports are published: cloudflared is the only way in.
+#   docker compose -f compose.prod.yml pull && docker compose -f compose.prod.yml up -d
+name: portfolio
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    env_file: .env
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [internal]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 128mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 10
+    deploy: { resources: { limits: { memory: 512m } } }
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--save", "", "--appendonly", "no"]
+    user: "999:1000"  # run as the image's redis user directly (no setpriv: all caps are dropped)
+    networks: [internal]
+    <<: *hardening
+    deploy: { resources: { limits: { memory: 128m } } }
+
+  backend:
+    image: ghcr.io/iam-sagarsapkota/portfolio-backend:${TAG}
+    env_file: .env
+    environment: { DJANGO_SETTINGS_MODULE: config.settings.prod }
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    networks: [internal, web]
+    tmpfs: [/tmp]
+    <<: *hardening
+    deploy: { resources: { limits: { cpus: "1.0", memory: 512m } } }
+
+  nginx:
+    image: ghcr.io/iam-sagarsapkota/portfolio-frontend:${TAG}   # React build + nginx (port 8080, non-root)
+    environment: { DJANGO_ADMIN_URL: "${DJANGO_ADMIN_URL}" }
+    depends_on: [backend]
+    networks: [web]
+    # tmpfs owned by the nginx user (uid 101) so the template can be rendered at start
+    tmpfs:
+      - /tmp:uid=101,gid=101
+      - /var/cache/nginx:uid=101,gid=101
+      - /etc/nginx/conf.d:uid=101,gid=101
+    <<: *hardening
+    deploy: { resources: { limits: { memory: 128m } } }
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    command: tunnel --no-autoupdate run
+    environment: { TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN}" }
+    depends_on: [nginx]
+    networks: [web]
+    <<: *hardening
+    deploy: { resources: { limits: { memory: 128m } } }
+
+networks:
+  internal: { internal: true }
+  web: {}
+
+volumes:
+  pgdata: {}
