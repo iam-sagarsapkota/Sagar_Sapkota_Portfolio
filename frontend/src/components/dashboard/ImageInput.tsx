@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { safeMediaUrl } from "../../lib/safeUrl";
+
 const ASPECTS = [
   { label: "Original", value: 0 },
   { label: "Square", value: 1 },
@@ -21,13 +23,21 @@ async function cropFile(file: File, aspect: number): Promise<File> {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
-  canvas.getContext("2d")!.drawImage(bmp, (bmp.width - w) / 2, (bmp.height - h) / 2, w, h, 0, 0, w, h);
-  const blob = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("crop failed"))), "image/png"));
+  canvas
+    .getContext("2d")!
+    .drawImage(bmp, (bmp.width - w) / 2, (bmp.height - h) / 2, w, h, 0, 0, w, h);
+  const blob = await new Promise<Blob>((res, rej) =>
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error("crop failed"))), "image/png"),
+  );
   return new File([blob], file.name.replace(/\.\w+$/, "") + ".png", { type: "image/png" });
 }
 
 export function ImageInput({
-  id, current, accept = "image/png,image/jpeg,image/webp,image/gif,image/avif", pdf = false, defaultAspect = 0,
+  id,
+  current,
+  accept = "image/png,image/jpeg,image/webp,image/gif,image/avif",
+  pdf = false,
+  defaultAspect = 0,
   onChange,
 }: {
   id: string;
@@ -60,12 +70,24 @@ export function ImageInput({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source, aspect, pdf]);
 
-  const shown = preview ?? (cleared ? null : current);
+  const shown = safeMediaUrl(preview ?? (cleared ? null : current));
+  const currentPdf = safeMediaUrl(current);
   return (
     <div className="grid gap-3">
-      {!pdf && shown && <img src={shown} alt="Preview" className="max-h-48 w-fit rounded-xl border border-line object-contain" />}
-      {pdf && current && !cleared && !source && (
-        <a href={current} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">
+      {!pdf && shown && (
+        <img
+          src={shown}
+          alt="Preview"
+          className="max-h-48 w-fit rounded-xl border border-line object-contain"
+        />
+      )}
+      {pdf && currentPdf && !cleared && !source && (
+        <a
+          href={currentPdf}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm text-primary underline"
+        >
           Current PDF
         </a>
       )}
@@ -85,9 +107,15 @@ export function ImageInput({
         {!pdf && source && (
           <label className="flex items-center gap-2 text-sm">
             Crop
-            <select className="field w-auto py-1.5" value={aspect} onChange={(e) => setAspect(Number(e.target.value))}>
+            <select
+              className="field w-auto py-1.5"
+              value={aspect}
+              onChange={(e) => setAspect(Number(e.target.value))}
+            >
               {ASPECTS.map((a) => (
-                <option key={a.label} value={a.value}>{a.label}</option>
+                <option key={a.label} value={a.value}>
+                  {a.label}
+                </option>
               ))}
             </select>
           </label>
@@ -108,7 +136,9 @@ export function ImageInput({
         )}
       </div>
       <p className="text-xs text-muted">
-        {pdf ? "PDF only, up to 5 MB." : "JPG, PNG, WebP, GIF or AVIF up to 5 MB. Saved as WebP with photo metadata removed."}
+        {pdf
+          ? "PDF only, up to 5 MB."
+          : "JPG, PNG, WebP, GIF or AVIF up to 5 MB. Saved as WebP with photo metadata removed."}
       </p>
     </div>
   );
