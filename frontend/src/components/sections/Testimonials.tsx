@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 
@@ -38,13 +37,9 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
           onBlur={() => setPaused(false)}
         >
           <div className={count > 1 ? "min-h-[14rem]" : ""} aria-live={paused ? "polite" : "off"}>
-            <AnimatePresence mode="wait">
-              <motion.figure
+            <figure
                 key={t.id}
-                initial={reduced ? false : { opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={reduced ? undefined : { opacity: 0, x: -30 }}
-                transition={{ duration: 0.35 }}
+                className={reduced ? undefined : "slide-in"}
                 aria-roledescription="slide"
                 aria-label={`${index + 1} of ${count}`}
               >
@@ -60,8 +55,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                     <p className="text-sm text-muted">{[t.author_role, t.company].filter(Boolean).join(", ")}</p>
                   </div>
                 </figcaption>
-              </motion.figure>
-            </AnimatePresence>
+              </figure>
           </div>
           {count > 1 && (
             <div className="mt-8 flex items-center gap-2">

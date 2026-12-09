@@ -1,7 +1,7 @@
-import { animate, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import type { Profile } from "../../api/types";
+import { useInView } from "../../hooks/useInView";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { SafeHtml } from "../ui/SafeHtml";
 import { Window } from "../wm/Window";
@@ -14,8 +14,15 @@ function CountUp({ value }: { value: number }) {
 
   useEffect(() => {
     if (!inView || reduced) return;
-    const controls = animate(0, value, { duration: 1.2, ease: "easeOut", onUpdate: (v) => setShown(Math.round(v)) });
-    return () => controls.stop();
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1200);
+      setShown(Math.round(value * (1 - (1 - t) ** 3))); // ease-out cubic
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [inView, value, reduced]);
 
   return <span ref={ref}>{reduced ? value : shown}</span>;

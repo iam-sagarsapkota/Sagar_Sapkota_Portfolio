@@ -24,5 +24,6 @@ export const router = createBrowserRouter([
     ErrorBoundary: ErrorPage,
     // Code-split: the whole dashboard is a separate chunk public visitors never load.
     lazy: () => import("./pages/dashboard"),
+    HydrateFallback: () => null,
   },
 ]);

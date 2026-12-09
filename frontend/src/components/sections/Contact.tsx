@@ -16,6 +16,7 @@ export function Contact({ site }: { site: SitePayload }) {
   const { profile, settings, social_links: links, turnstile_site_key: siteKey } = site;
   const [token, setToken] = useState("");
   const [copied, setCopied] = useState(false);
+  const [needsToken, setNeedsToken] = useState(false);
   const {
     register,
     handleSubmit,
@@ -79,7 +80,7 @@ export function Contact({ site }: { site: SitePayload }) {
         </div>
 
         {settings.contact_form_enabled ? (
-          <form className="grid gap-5 rounded-[4px] border border-line bg-bg p-5 sm:p-6" noValidate onSubmit={handleSubmit((v) => mutation.mutate(v))}>
+          <form className="grid gap-5 rounded-[4px] border border-line bg-bg p-5 sm:p-6" noValidate onSubmit={handleSubmit((v) => (token ? mutation.mutate(v) : setNeedsToken(true)))}>
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="c-name">Name</label>
@@ -108,13 +109,21 @@ export function Contact({ site }: { site: SitePayload }) {
               <input id="c-website" tabIndex={-1} autoComplete="off" {...register("website")} />
             </div>
             {siteKey && (
-              <Turnstile siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken("")} options={{ theme: "auto" }} />
+              <Turnstile siteKey={siteKey} onSuccess={(t) => {
+                  setToken(t);
+                  setNeedsToken(false);
+                }} onExpire={() => setToken("")} options={{ theme: "auto" }} />
             )}
             <div className="flex flex-wrap items-center gap-4" aria-live="polite">
-              <button type="submit" className="btn btn-primary" disabled={mutation.isPending || !token}>
+              <button type="submit" className="btn btn-primary" disabled={mutation.isPending}>
                 {mutation.isPending ? "Sending…" : "Send message"}
               </button>
-              {!token && <span className="text-sm text-muted">Complete the verification to send.</span>}
+              {!token &&
+                (needsToken ? (
+                  <p className="field-error" role="alert">Complete the verification above, then send again.</p>
+                ) : (
+                  <span className="text-sm text-muted">Complete the verification to send.</span>
+                ))}
               {mutation.isSuccess && <p className="font-mono text-sm font-medium text-green">Message sent. I&apos;ll reply soon.</p>}
               {serverError && (
                 <p className="field-error">
