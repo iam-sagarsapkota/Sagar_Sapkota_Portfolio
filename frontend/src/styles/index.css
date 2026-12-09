@@ -227,6 +227,8 @@
     outline: none;
   }
   .shell-input::placeholder { color: var(--c-muted); }
+  /* The input hides its own outline; show focus on the prompt row instead. */
+  .shell-prompt:has(.shell-input:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: -2px; }
   .shell-cmd {
     color: var(--c-accent);
     text-decoration: underline dotted;

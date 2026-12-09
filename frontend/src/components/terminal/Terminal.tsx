@@ -248,7 +248,7 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
           ))}
         </div>
       </div>
-      <div className="flex items-center gap-0 border-t border-line bg-bar/60 px-3 py-2 sm:px-4">
+      <div className="shell-prompt flex items-center gap-0 border-t border-line bg-bar/60 px-3 py-2 sm:px-4">
         {prompt}
         <label htmlFor={inputId} className="sr-only">
           Terminal command. Type help to see the commands.

@@ -14,7 +14,7 @@ test("home page has no serious accessibility violations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.getByRole("heading", { name: "About me" }).waitFor();
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.length]), null, 2)).toEqual([]);
 });
@@ -49,4 +49,14 @@ test("visitor can use the terminal", async ({ page }) => {
   // The newest output block lists the projects; the first name opens its page.
   await log.locator(":scope > div").last().getByRole("button").first().click();
   await expect(page).toHaveURL(/\/projects\//);
+});
+
+test("home page does not scroll sideways on small phones", async ({ page }) => {
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.locator("#skills").scrollIntoViewIfNeeded();
+    const overflow = Number(await page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"));
+    expect(overflow, `page is ${overflow}px wider than a ${width}px screen`).toBeLessThanOrEqual(0);
+  }
 });
