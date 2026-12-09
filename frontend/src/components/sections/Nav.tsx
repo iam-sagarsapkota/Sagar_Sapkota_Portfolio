@@ -59,9 +59,10 @@ export function Nav({ name }: { name: string }) {
       </a>
       <nav aria-label="Main" className="flex h-9 items-stretch justify-between gap-2 pr-1">
         <div className="flex min-w-0 items-stretch">
-          <Link to="/" className="flex items-center bg-primary px-3 font-bold text-on-primary" aria-label={`${name}, home`}>
+          <Link to="/" className="flex items-center bg-primary px-3 font-bold text-on-primary" title={`${name}, home`}>
             {user}
             <span className="hidden lg:inline">@{host}</span>
+            <span className="sr-only"> (home)</span>
           </Link>
           <ul className="flex items-stretch">
             {WORKSPACES.map((w, i) => {

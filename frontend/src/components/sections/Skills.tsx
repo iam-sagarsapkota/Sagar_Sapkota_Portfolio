@@ -27,7 +27,7 @@ export function Skills({ categories }: { categories: SkillCategory[] }) {
   return (
     <Window id="skills" title="ls -l ~/skills" labelledBy="skills-title">
       <h2 id="skills-title" className="section-title">Tools I work with every day</h2>
-      <div className="mt-10 grid gap-10 xl:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-10 xl:grid-cols-2">
         {withSkills.map((cat) => (
           <div key={cat.id}>
             <h3 className="font-mono text-sm font-semibold text-accent">{cat.name.toLowerCase().replace(/\s+/g, "-")}/</h3>

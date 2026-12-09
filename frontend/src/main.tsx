@@ -10,6 +10,8 @@ import { initTheme } from "./hooks/useTheme";
 import { router } from "./routes";
 
 initTheme();
+// index.html carries fallback <title>/<meta> for non-JS crawlers; the app renders the real ones.
+document.head.querySelectorAll("[data-fallback]").forEach((el) => el.remove());
 
 const queryClient = new QueryClient({
   defaultOptions: {
