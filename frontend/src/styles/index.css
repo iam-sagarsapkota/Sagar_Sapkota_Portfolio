@@ -217,7 +217,7 @@
 
 /* ── Interactive shell ── */
 @layer components {
-  .shell { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; font-variant-ligatures: none; }
+  .shell { font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.5; font-variant-ligatures: none; }
   .shell-input {
     flex: 1;
     min-width: 0;
@@ -226,6 +226,7 @@
     caret-color: var(--c-primary);
     outline: none;
   }
+  .shell-input::placeholder { color: var(--c-muted); }
   .shell-cmd {
     color: var(--c-accent);
     text-decoration: underline dotted;

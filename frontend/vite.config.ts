@@ -13,6 +13,7 @@ export default defineConfig({
       // Same-origin in dev too: no CORS, cookies + CSRF just work.
       "/api": { target: backend, changeOrigin: false },
       "/media": { target: backend, changeOrigin: false },
+      "/health": { target: backend, changeOrigin: false },
     },
   },
   build: {

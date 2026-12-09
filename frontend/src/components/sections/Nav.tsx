@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FaLock, FaLockOpen } from "react-icons/fa6";
 import { Link, useLocation } from "react-router";
 
 import { useActiveSection } from "../../hooks/useActiveSection";
@@ -26,6 +27,21 @@ function Clock() {
     <time dateTime={now.toISOString()} className="hidden tabular-nums sm:inline">
       {clockFmt.format(now)}
     </time>
+  );
+}
+
+/** Real connection state, like a VPN/TLS indicator in a bar. */
+function TlsBadge() {
+  const secure = window.location.protocol === "https:";
+  return (
+    <span
+      className={`flex items-center gap-1.5 ${secure ? "text-green" : "text-orange"}`}
+      title={secure ? "Encrypted connection (HTTPS/TLS)" : "Unencrypted connection (development)"}
+    >
+      {secure ? <FaLock aria-hidden /> : <FaLockOpen aria-hidden />}
+      <span>{secure ? "tls" : "http"}</span>
+      <span className="sr-only">{secure ? ": connection is encrypted" : ": connection is not encrypted"}</span>
+    </span>
   );
 }
 
@@ -68,6 +84,7 @@ export function Nav({ name }: { name: string }) {
           </ul>
         </div>
         <div className="flex items-center gap-3 text-muted">
+          <TlsBadge />
           <Clock />
           <ThemeToggle />
         </div>

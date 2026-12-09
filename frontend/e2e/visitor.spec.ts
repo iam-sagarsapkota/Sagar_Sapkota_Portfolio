@@ -38,10 +38,13 @@ test("visitor can use the terminal", async ({ page }) => {
   const log = page.getByRole("log", { name: "Terminal output" });
   await input.fill("help");
   await input.press("Enter");
-  await expect(log.getByText("Available commands")).toBeVisible();
+  await expect(log.getByText("audit security headers")).toBeVisible();
   await input.fill("nope");
   await input.press("Enter");
   await expect(log.getByText(/command not found: nope/)).toBeVisible();
+  await input.fill("nmap");
+  await input.press("Enter");
+  await expect(log.getByText(/Host is up \(\d+\.\d ms latency\)/)).toBeVisible();
   await log.getByRole("button", { name: "projects" }).last().click();
   // The newest output block lists the projects; the first name opens its page.
   await log.locator(":scope > div").last().getByRole("button").first().click();
