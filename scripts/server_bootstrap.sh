@@ -111,6 +111,9 @@ cat > /etc/fail2ban/jail.d/sshd.local <<EOF
 [sshd]
 enabled = true
 port = 22
+# Keys-only SSH: failures show up as "closed by authenticating user … [preauth]",
+# which only the aggressive filter mode matches.
+mode = aggressive
 maxretry = 5
 findtime = 10m
 bantime = 1h
