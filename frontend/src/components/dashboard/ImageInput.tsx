@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { safeMediaUrl } from "../../lib/safeUrl";
+import { prepareImage, sizeError } from "../../lib/uploads";
 
 const ASPECTS = [
   { label: "Original", value: 0 },
@@ -9,28 +10,6 @@ const ASPECTS = [
   { label: "Wide 16:10", value: 16 / 10 },
   { label: "Share card 1.91:1", value: 1200 / 630 },
 ];
-
-/** Center-crops an image file to an aspect ratio on a canvas. */
-async function cropFile(file: File, aspect: number): Promise<File> {
-  if (!aspect) return file;
-  const bmp = await createImageBitmap(file);
-  let w = bmp.width;
-  let h = Math.round(w / aspect);
-  if (h > bmp.height) {
-    h = bmp.height;
-    w = Math.round(h * aspect);
-  }
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  canvas
-    .getContext("2d")!
-    .drawImage(bmp, (bmp.width - w) / 2, (bmp.height - h) / 2, w, h, 0, 0, w, h);
-  const blob = await new Promise<Blob>((res, rej) =>
-    canvas.toBlob((b) => (b ? res(b) : rej(new Error("crop failed"))), "image/png"),
-  );
-  return new File([blob], file.name.replace(/\.\w+$/, "") + ".png", { type: "image/png" });
-}
 
 export function ImageInput({
   id,
@@ -51,17 +30,29 @@ export function ImageInput({
   const [aspect, setAspect] = useState(defaultAspect);
   const [preview, setPreview] = useState<string | null>(null);
   const [cleared, setCleared] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
     if (!source || pdf) return;
     let url = "";
     let cancelled = false;
-    cropFile(source, aspect).then((f) => {
-      if (cancelled) return;
-      url = URL.createObjectURL(f);
-      setPreview(url);
-      onChange(f);
-    });
+    prepareImage(source, aspect).then(
+      (f) => {
+        if (cancelled) return;
+        const tooBig = sizeError(f);
+        setProblem(tooBig);
+        if (tooBig) {
+          onChange(undefined); // keep the saved image; nothing to upload
+          return;
+        }
+        url = URL.createObjectURL(f);
+        setPreview(url);
+        onChange(f);
+      },
+      () => {
+        if (!cancelled) setProblem("This image could not be read. Try a JPG, PNG or WebP file.");
+      },
+    );
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
@@ -100,8 +91,12 @@ export function ImageInput({
           onChange={(e) => {
             const f = e.target.files?.[0] ?? null;
             setCleared(false);
-            if (pdf) onChange(f ?? undefined);
-            else setSource(f);
+            setProblem(null);
+            if (pdf) {
+              const tooBig = f ? sizeError(f) : null;
+              setProblem(tooBig);
+              onChange(tooBig ? undefined : (f ?? undefined));
+            } else setSource(f);
           }}
         />
         {!pdf && source && (
@@ -128,6 +123,7 @@ export function ImageInput({
               setSource(null);
               setPreview(null);
               setCleared(true);
+              setProblem(null);
               onChange(null);
             }}
           >
@@ -135,10 +131,15 @@ export function ImageInput({
           </button>
         )}
       </div>
+      {problem && (
+        <p className="field-error" role="alert">
+          {problem}
+        </p>
+      )}
       <p className="text-xs text-muted">
         {pdf
           ? "PDF only, up to 5 MB."
-          : "JPG, PNG, WebP, GIF or AVIF up to 5 MB. Saved as WebP with photo metadata removed."}
+          : "JPG, PNG, WebP, GIF or AVIF. Large photos are resized automatically and saved as WebP with photo metadata removed."}
       </p>
     </div>
   );
