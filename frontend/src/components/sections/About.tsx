@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Profile } from "../../api/types";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { SafeHtml } from "../ui/SafeHtml";
+import { Window } from "../wm/Window";
 
 function CountUp({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -13,7 +14,7 @@ function CountUp({ value }: { value: number }) {
 
   useEffect(() => {
     if (!inView || reduced) return;
-    const controls = animate(0, value, { duration: 1.4, ease: "easeOut", onUpdate: (v) => setShown(Math.round(v)) });
+    const controls = animate(0, value, { duration: 1.2, ease: "easeOut", onUpdate: (v) => setShown(Math.round(v)) });
     return () => controls.stop();
   }, [inView, value, reduced]);
 
@@ -28,36 +29,32 @@ export function About({ profile, projectCount, techCount }: { profile: Profile; 
   ].filter((s) => s.value > 0);
 
   return (
-    <section id="about" className="section" aria-labelledby="about-title">
-      <div className="container-page grid gap-12 lg:grid-cols-[minmax(0,18rem)_1fr]">
+    <Window id="about" title="~/about.md" labelledBy="about-title">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,16rem)_1fr]">
         {profile.avatar ? (
           <img
             src={profile.avatar}
             alt={profile.full_name}
-            width={288}
-            height={360}
+            width={256}
+            height={320}
             loading="lazy"
             decoding="async"
-            className="aspect-[4/5] w-full max-w-72 rounded-[2rem] object-cover"
+            className="aspect-[4/5] w-full max-w-64 rounded-[4px] border border-line object-cover"
           />
-        ) : (
-          <div aria-hidden className="hidden aspect-[4/5] max-w-72 rounded-[2rem] bg-gradient-to-br from-primary/40 to-accent/30 lg:block" />
-        )}
-        <div>
-          <h2 id="about-title" className="section-title">
-            About me
-          </h2>
+        ) : null}
+        <div className={profile.avatar ? "" : "lg:col-span-2"}>
+          <h2 id="about-title" className="section-title">About me</h2>
           {profile.long_bio ? (
-            <SafeHtml html={profile.long_bio} className="mt-6 max-w-[65ch] text-lg text-muted" />
+            <SafeHtml html={profile.long_bio} className="mt-6 max-w-[68ch] text-lg text-muted" />
           ) : (
-            <p className="mt-6 max-w-[65ch] text-lg text-muted">{profile.short_bio}</p>
+            <p className="mt-6 max-w-[68ch] text-lg text-muted">{profile.short_bio}</p>
           )}
           {stats.length > 0 && (
-            <dl className="mt-12 grid gap-8 sm:grid-cols-3">
+            <dl className="mt-10 grid gap-px overflow-hidden rounded-[4px] border border-line bg-line grid-cols-3">
               {stats.map((s) => (
-                <div key={s.label} className="border-t border-line pt-4">
-                  <dt className="text-sm text-muted">{s.label}</dt>
-                  <dd className="font-display text-5xl font-bold [font-stretch:80%]">
+                <div key={s.label} className="flex flex-col-reverse justify-end bg-win p-3 sm:p-4">
+                  <dt className="mt-1 text-xs text-muted sm:text-sm">{s.label}</dt>
+                  <dd className="font-mono text-3xl font-bold text-primary sm:text-4xl">
                     <CountUp value={s.value} />
                     {s.suffix}
                   </dd>
@@ -67,6 +64,6 @@ export function About({ profile, projectCount, techCount }: { profile: Profile; 
           )}
         </div>
       </div>
-    </section>
+    </Window>
   );
 }

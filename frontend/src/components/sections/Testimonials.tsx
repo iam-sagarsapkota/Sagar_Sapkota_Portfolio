@@ -4,6 +4,7 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 
 import type { Testimonial } from "../../api/types";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { Window } from "../wm/Window";
 
 export function Testimonials({ items }: { items: Testimonial[] }) {
   const reduced = usePrefersReducedMotion();
@@ -22,8 +23,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
   const t = items[index % count]!;
 
   return (
-    <section className="section" aria-labelledby="testimonials-title">
-      <div className="container-page">
+    <Window title="less testimonials.txt" labelledBy="testimonials-title">
         <h2 id="testimonials-title" className="section-title">
           What people say
         </h2>
@@ -37,7 +37,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
           onFocus={() => setPaused(true)}
           onBlur={() => setPaused(false)}
         >
-          <div className="min-h-[16rem]" aria-live={paused ? "polite" : "off"}>
+          <div className={count > 1 ? "min-h-[14rem]" : ""} aria-live={paused ? "polite" : "off"}>
             <AnimatePresence mode="wait">
               <motion.figure
                 key={t.id}
@@ -48,15 +48,15 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                 aria-roledescription="slide"
                 aria-label={`${index + 1} of ${count}`}
               >
-                <blockquote className="max-w-[40ch] font-display text-[clamp(1.5rem,3vw,2.25rem)] leading-snug font-medium">
+                <blockquote className="max-w-[48ch] border-l-2 border-primary pl-5 text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug font-medium">
                   &ldquo;{t.quote}&rdquo;
                 </blockquote>
                 <figcaption className="mt-8 flex items-center gap-4">
                   {t.avatar && (
-                    <img src={t.avatar} alt="" width={48} height={48} loading="lazy" className="size-12 rounded-full object-cover" />
+                    <img src={t.avatar} alt="" width={48} height={48} loading="lazy" className="size-12 rounded-sm object-cover" />
                   )}
                   <div>
-                    <p className="font-semibold">{t.author_name}</p>
+                    <p className="font-mono text-sm font-semibold">{t.author_name}</p>
                     <p className="text-sm text-muted">{[t.author_role, t.company].filter(Boolean).join(", ")}</p>
                   </div>
                 </figcaption>
@@ -64,10 +64,10 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
             </AnimatePresence>
           </div>
           {count > 1 && (
-            <div className="mt-8 flex gap-2">
+            <div className="mt-8 flex items-center gap-2">
               <button
                 type="button"
-                className="grid size-11 place-items-center rounded-full border border-line hover:border-primary"
+                className="btn btn-ghost size-11 justify-center p-0"
                 aria-label="Previous testimonial"
                 onClick={() => setIndex((i) => (i - 1 + count) % count)}
               >
@@ -75,16 +75,18 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
               </button>
               <button
                 type="button"
-                className="grid size-11 place-items-center rounded-full border border-line hover:border-primary"
+                className="btn btn-ghost size-11 justify-center p-0"
                 aria-label="Next testimonial"
                 onClick={() => setIndex((i) => (i + 1) % count)}
               >
                 <FaChevronRight aria-hidden />
               </button>
+              <span className="ml-2 font-mono text-xs text-muted" aria-hidden="true">
+                {index + 1}/{count}
+              </span>
             </div>
           )}
         </div>
-      </div>
-    </section>
+    </Window>
   );
 }

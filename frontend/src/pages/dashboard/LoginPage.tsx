@@ -51,7 +51,7 @@ export function LoginPage() {
     <main className="grid min-h-svh place-items-center p-5">
       <title>Sign in</title>
       <meta name="robots" content="noindex, nofollow" />
-      <div className="glass w-full max-w-sm rounded-3xl p-8">
+      <div className="glass w-full max-w-sm rounded-md p-8">
         <h1 className="font-display text-3xl font-bold">{step === "password" ? "Sign in" : "Two-factor check"}</h1>
         {step === "password" ? (
           <form className="mt-6 grid gap-4" onSubmit={onPassword}>

@@ -19,7 +19,7 @@ function SortableRow({ row, def, onEdit, onDelete, onTogglePublish }: {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`glass flex items-center gap-3 rounded-xl p-3 ${isDragging ? "z-10 shadow-lg" : ""}`}
+      className={`glass flex min-w-0 items-center gap-3 rounded-md p-3 ${isDragging ? "z-10 shadow-lg" : ""}`}
     >
       {def.orderable && (
         <button type="button" className="cursor-grab touch-none p-2 text-muted" aria-label={`Reorder ${title}`} {...attributes} {...listeners}>
@@ -116,7 +116,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
       {def.orderable && rows.length > 1 && <p className="mt-2 text-sm text-muted">Drag the handle (or focus it and use the arrow keys) to change the order on the site.</p>}
       {isError && <p className="mt-6 field-error">This list could not be loaded. Refresh to try again.</p>}
       {!isPending && rows.length === 0 && (
-        <div className="glass mt-8 rounded-2xl p-8">
+        <div className="glass mt-8 rounded-md p-8">
           <p className="font-medium">No {def.title.toLowerCase()} yet</p>
           <p className="mt-1 text-sm text-muted">Create the first {def.singular} and it will appear on the site once published.</p>
         </div>

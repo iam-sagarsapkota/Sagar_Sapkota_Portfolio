@@ -9,7 +9,7 @@ import { sendContact } from "../../api/public";
 import { ApiError } from "../../api/client";
 import type { SitePayload } from "../../api/types";
 import { getSocialIcon } from "../../lib/socialIcons";
-import { Magnetic } from "../ui/Magnetic";
+import { Window } from "../wm/Window";
 import { type ContactValues, contactSchema } from "./contactSchema";
 
 export function Contact({ site }: { site: SitePayload }) {
@@ -37,8 +37,7 @@ export function Contact({ site }: { site: SitePayload }) {
   const serverError = mutation.error instanceof ApiError ? mutation.error : null;
 
   return (
-    <section id="contact" className="section" aria-labelledby="contact-title">
-      <div className="container-page grid gap-14 lg:grid-cols-[1fr_1.2fr]">
+    <Window id="contact" title="mutt: compose" labelledBy="contact-title" bodyClassName="win-body grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <h2 id="contact-title" className="section-title">
             Let&apos;s build something together
@@ -48,7 +47,7 @@ export function Contact({ site }: { site: SitePayload }) {
           </p>
           {profile.public_email && (
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href={`mailto:${profile.public_email}`} className="font-display text-xl font-semibold hover:text-primary">
+              <a href={`mailto:${profile.public_email}`} className="font-mono text-lg font-semibold break-all text-primary underline decoration-line underline-offset-4 hover:decoration-primary">
                 {profile.public_email}
               </a>
               <button type="button" onClick={copyEmail} className="btn btn-ghost py-2 text-sm" aria-live="polite">
@@ -63,17 +62,15 @@ export function Contact({ site }: { site: SitePayload }) {
                 const Icon = getSocialIcon(l.icon_slug);
                 return (
                   <li key={l.url}>
-                    <Magnetic strength={0.4}>
                       <a
                         href={l.url}
                         target={l.url.startsWith("mailto:") ? undefined : "_blank"}
                         rel="noopener noreferrer"
                         aria-label={l.platform}
-                        className="grid size-12 place-items-center rounded-full border border-line text-lg hover:border-accent hover:text-accent"
+                        className="grid size-11 place-items-center rounded-[4px] border border-line text-lg hover:border-accent hover:text-accent"
                       >
                         <Icon aria-hidden />
                       </a>
-                    </Magnetic>
                   </li>
                 );
               })}
@@ -82,7 +79,7 @@ export function Contact({ site }: { site: SitePayload }) {
         </div>
 
         {settings.contact_form_enabled ? (
-          <form className="glass grid gap-5 rounded-3xl p-6 sm:p-8" noValidate onSubmit={handleSubmit((v) => mutation.mutate(v))}>
+          <form className="grid gap-5 rounded-[4px] border border-line bg-bg p-5 sm:p-6" noValidate onSubmit={handleSubmit((v) => mutation.mutate(v))}>
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="c-name">Name</label>
@@ -96,7 +93,7 @@ export function Contact({ site }: { site: SitePayload }) {
               </div>
             </div>
             <div>
-              <label className="label" htmlFor="c-subject">Subject (optional)</label>
+              <label className="label" htmlFor="c-subject">Subject <span className="font-normal text-muted">(optional)</span></label>
               <input id="c-subject" className="field" {...register("subject")} />
               {errors.subject && <p className="field-error">{errors.subject.message}</p>}
             </div>
@@ -118,7 +115,7 @@ export function Contact({ site }: { site: SitePayload }) {
                 {mutation.isPending ? "Sending…" : "Send message"}
               </button>
               {!token && <span className="text-sm text-muted">Complete the verification to send.</span>}
-              {mutation.isSuccess && <p className="text-sm font-medium text-primary">Message sent. I&apos;ll reply soon.</p>}
+              {mutation.isSuccess && <p className="font-mono text-sm font-medium text-green">Message sent. I&apos;ll reply soon.</p>}
               {serverError && (
                 <p className="field-error">
                   {serverError.status === 429
@@ -129,11 +126,10 @@ export function Contact({ site }: { site: SitePayload }) {
             </div>
           </form>
         ) : (
-          <p className="glass rounded-3xl p-8 text-muted">
+          <p className="rounded-[4px] border border-line bg-bg p-6 text-muted">
             The contact form is closed right now. Email me at the address on the left.
           </p>
         )}
-      </div>
-    </section>
+    </Window>
   );
 }

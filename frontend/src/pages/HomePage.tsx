@@ -49,7 +49,7 @@ export function HomePage() {
       {experience.data && <Experience data={experience.data} />}
       <Projects categories={skills.data ?? []} />
       {testimonials.data && <Testimonials items={testimonials.data} />}
-      <Suspense fallback={<div id="contact" className="section min-h-[40rem]" />}>
+      <Suspense fallback={<div id="contact" className="win min-h-[40rem]" />}>
         <Contact site={site} />
       </Suspense>
     </>
