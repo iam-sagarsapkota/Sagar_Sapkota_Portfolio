@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # One-time hardening + Docker install for a fresh Ubuntu 24.04/26.04 VPS (spec §9.5).
 #
-#   Run as root ON THE SERVER, after you can log in with an SSH key:
+#   Run ON THE SERVER as root, or with sudo from the provider's default user (Oracle: "ubuntu"):
 #     curl -fsSLO https://raw.githubusercontent.com/iam-sagarsapkota/Sagar_Sapkota_Portfolio/main/scripts/server_bootstrap.sh
 #     less server_bootstrap.sh          # read it first
-#     bash server_bootstrap.sh
+#     sudo bash server_bootstrap.sh
 #
 # What it does (safe to run again):
-#   - creates the "deploy" user with your root SSH key(s); adds it to the docker group
-#   - SSH: keys only, no root login, no passwords   (only after the deploy key is in place)
-#   - ufw: deny all inbound except SSH (the site needs NO open ports: Cloudflare Tunnel dials out)
+#   - admin user = the sudo user you ran it as (e.g. "ubuntu"), or a new "admin" with sudo when run as root
+#   - "deploy" user for the app (docker group, NO sudo); both get your SSH key(s)
+#   - SSH: keys only, no root login, no passwords, only admin + deploy may log in
+#     (skipped if no key is found, so you cannot lock yourself out)
+#   - firewall: deny all inbound except SSH (the site needs NO open ports: Cloudflare Tunnel dials out).
+#     On Oracle Cloud the image's own iptables rules already do this and Oracle advises against ufw,
+#     so they are kept as they are.
 #   - fail2ban for sshd, unattended security upgrades
 #   - Docker Engine + compose plugin from Docker's official apt repository
 #   - /srv/portfolio owned by deploy; vm.overcommit_memory=1 for Redis
@@ -20,32 +24,51 @@ set -euo pipefail
 [ "${ID:-}" = ubuntu ] || { echo "written for Ubuntu (found ${ID:-unknown})"; exit 1; }
 
 DEPLOY_USER=deploy
+ADMIN_USER="${SUDO_USER:-}"
+if [ -z "$ADMIN_USER" ] || [ "$ADMIN_USER" = root ]; then ADMIN_USER="admin"; fi
+ON_ORACLE=0
+grep -qi "oraclecloud" /sys/class/dmi/id/chassis_asset_tag 2>/dev/null && ON_ORACLE=1
 export DEBIAN_FRONTEND=noninteractive
+
+# Public keys only, without any options prefix (Oracle's root key has a "please login as ubuntu" command).
+collect_keys() {
+  for f in /root/.ssh/authorized_keys "/home/$ADMIN_USER/.ssh/authorized_keys" "/home/$DEPLOY_USER/.ssh/authorized_keys"; do
+    [ -r "$f" ] && grep -oE '(ssh-(ed25519|rsa)|ecdsa-sha2-nistp[0-9]+|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com) [A-Za-z0-9+/=]+( .*)?$' "$f"
+  done | sort -u
+}
+
+install_keys() {  # user, keys-file
+  install -d -m 700 -o "$1" -g "$1" "/home/$1/.ssh"
+  touch "/home/$1/.ssh/authorized_keys"
+  sort -u "$2" "/home/$1/.ssh/authorized_keys" -o "/home/$1/.ssh/authorized_keys"
+  chown "$1:$1" "/home/$1/.ssh/authorized_keys"
+  chmod 600 "/home/$1/.ssh/authorized_keys"
+}
 
 echo "==> packages"
 apt-get update -q
 apt-get upgrade -yq
 apt-get install -yq ca-certificates curl gnupg ufw fail2ban unattended-upgrades age
 
-echo "==> deploy user"
-if ! id "$DEPLOY_USER" >/dev/null 2>&1; then
-  adduser --disabled-password --gecos "" "$DEPLOY_USER"
-fi
-install -d -m 700 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "/home/$DEPLOY_USER/.ssh"
-if [ -s /root/.ssh/authorized_keys ]; then
-  touch "/home/$DEPLOY_USER/.ssh/authorized_keys"
-  # merge root's keys without duplicating
-  sort -u /root/.ssh/authorized_keys "/home/$DEPLOY_USER/.ssh/authorized_keys" -o "/home/$DEPLOY_USER/.ssh/authorized_keys"
-fi
-chown "$DEPLOY_USER:$DEPLOY_USER" "/home/$DEPLOY_USER/.ssh/authorized_keys" 2>/dev/null || true
-chmod 600 "/home/$DEPLOY_USER/.ssh/authorized_keys" 2>/dev/null || true
-
-if [ ! -s "/home/$DEPLOY_USER/.ssh/authorized_keys" ]; then
-  echo "!! No SSH key for $DEPLOY_USER (root has none either). Add your public key to"
+echo "==> users (admin: $ADMIN_USER, app: $DEPLOY_USER)"
+KEYS=$(mktemp); collect_keys > "$KEYS"
+for u in "$ADMIN_USER" "$DEPLOY_USER"; do
+  id "$u" >/dev/null 2>&1 || adduser --disabled-password --gecos "" "$u"
+done
+usermod -aG sudo "$ADMIN_USER"
+echo "$ADMIN_USER ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/90-$ADMIN_USER"
+chmod 440 "/etc/sudoers.d/90-$ADMIN_USER"
+visudo -cq
+if [ -s "$KEYS" ]; then
+  install_keys "$ADMIN_USER" "$KEYS"
+  install_keys "$DEPLOY_USER" "$KEYS"
+else
+  echo "!! No SSH public key found. Add yours to /home/$ADMIN_USER/.ssh/authorized_keys and"
   echo "   /home/$DEPLOY_USER/.ssh/authorized_keys, then run this script again."
   echo "   SSH hardening is skipped so you cannot lock yourself out."
   SKIP_SSH=1
 fi
+rm -f "$KEYS"
 
 echo "==> Docker (official repository)"
 if ! command -v docker >/dev/null; then
@@ -70,10 +93,15 @@ systemctl enable --now docker
 systemctl restart docker
 
 echo "==> firewall"
-ufw default deny incoming
-ufw default allow outgoing
-ufw limit 22/tcp comment "ssh (rate limited)"
-ufw --force enable
+if [ "$ON_ORACLE" = 1 ]; then
+  echo "Oracle Cloud detected: keeping the image's iptables rules (inbound: SSH only)."
+  echo "Also keep the VCN security list to TCP 22 only (the default)."
+else
+  ufw default deny incoming
+  ufw default allow outgoing
+  ufw limit 22/tcp comment "ssh (rate limited)"
+  ufw --force enable
+fi
 
 echo "==> fail2ban"
 cat > /etc/fail2ban/jail.d/sshd.local <<EOF
@@ -107,7 +135,7 @@ PermitRootLogin no
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PubkeyAuthentication yes
-AllowUsers ${DEPLOY_USER}
+AllowUsers ${ADMIN_USER} ${DEPLOY_USER}
 MaxAuthTries 3
 X11Forwarding no
 EOF
@@ -116,6 +144,7 @@ EOF
 fi
 
 echo
-echo "Done. Next, from your computer (keep this session open until it works):"
-echo "  ssh ${DEPLOY_USER}@<server-ip>"
-echo "Root login and passwords are now disabled."
+echo "Done. From your computer, in a NEW terminal (keep this session open until both work):"
+echo "  ssh ${ADMIN_USER}@<server-ip>    # administration (sudo)"
+echo "  ssh ${DEPLOY_USER}@<server-ip>   # running the site (docker, no sudo)"
+echo "Root login and passwords are disabled."
