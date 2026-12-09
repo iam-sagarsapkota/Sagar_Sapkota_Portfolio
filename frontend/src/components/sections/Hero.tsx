@@ -17,13 +17,25 @@ export function Hero({ shell }: { shell: Omit<ShellData, "history" | "host"> }) 
 
   const facts = [
     profile.location && { key: "location", value: profile.location },
-    profile.years_of_experience > 0 && { key: "uptime", value: `${profile.years_of_experience}+ years` },
-    { key: "status", value: profile.available_for_work ? "available for new work" : "not taking new work" },
+    profile.years_of_experience > 0 && {
+      key: "uptime",
+      value: `${profile.years_of_experience}+ years`,
+    },
+    {
+      key: "status",
+      value: profile.available_for_work ? "available for new work" : "not taking new work",
+    },
   ].filter((f): f is { key: string; value: string } => Boolean(f));
 
   return (
     <div className="grid gap-tile pt-12 lg:grid-cols-[1fr_1.15fr]">
-      <Window title={`${user}@${window.location.hostname}: ~/README.md`} labelledBy="hero-title" focusable={false} className="flex flex-col" bodyClassName="win-body flex flex-1 flex-col justify-center font-mono">
+      <Window
+        title={`${user}@${window.location.hostname}: ~/README.md`}
+        labelledBy="hero-title"
+        focusable={false}
+        className="flex flex-col"
+        bodyClassName="win-body flex flex-1 flex-col justify-center font-mono"
+      >
         <p className={`${line(0)}prompt`}>whoami</p>
         <h1
           id="hero-title"
@@ -46,14 +58,20 @@ export function Hero({ shell }: { shell: Omit<ShellData, "history" | "host"> }) 
           {facts.map((f) => (
             <div key={f.key} className="contents">
               <dt className="text-accent">{f.key}</dt>
-              <dd className={f.key === "status" && profile.available_for_work ? "text-green" : ""}>{f.value}</dd>
+              <dd className={f.key === "status" && profile.available_for_work ? "text-green" : ""}>
+                {f.value}
+              </dd>
             </div>
           ))}
         </dl>
 
         <div className={`${line(5)}mt-6 flex flex-wrap gap-3`}>
-          <a href="#work" className="btn btn-primary">View work</a>
-          <a href="#contact" className="btn btn-ghost">Get in touch</a>
+          <a href="#work" className="btn btn-primary">
+            View work
+          </a>
+          <a href="#contact" className="btn btn-ghost">
+            Get in touch
+          </a>
           {profile.resume_pdf && (
             <a href={profile.resume_pdf} className="btn btn-ghost" download>
               <FaDownload aria-hidden /> Download CV
@@ -62,8 +80,15 @@ export function Hero({ shell }: { shell: Omit<ShellData, "history" | "host"> }) 
         </div>
       </Window>
 
-      <Window title="psh: interactive shell" labelledBy="shell-title" className="flex flex-col" bodyClassName="relative h-[24rem] lg:h-auto lg:min-h-[26rem] lg:flex-1">
-        <h2 id="shell-title" className="sr-only">Interactive terminal</h2>
+      <Window
+        title="psh: interactive shell"
+        labelledBy="shell-title"
+        className="flex flex-col"
+        bodyClassName="relative h-[24rem] lg:h-auto lg:min-h-[26rem] lg:flex-1"
+      >
+        <h2 id="shell-title" className="sr-only">
+          Interactive terminal
+        </h2>
         <Terminal data={shell} />
       </Window>
     </div>

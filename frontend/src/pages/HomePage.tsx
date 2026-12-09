@@ -13,7 +13,9 @@ import { Testimonials } from "../components/sections/Testimonials";
 import { JsonLd, Seo } from "../components/ui/Seo";
 
 // Form validation + Turnstile load only when needed (below the fold).
-const Contact = lazy(() => import("../components/sections/Contact").then((m) => ({ default: m.Contact })));
+const Contact = lazy(() =>
+  import("../components/sections/Contact").then((m) => ({ default: m.Contact })),
+);
 
 export function HomePage() {
   const site = useOutletContext<SitePayload>();
@@ -36,7 +38,12 @@ export function HomePage() {
 
   return (
     <>
-      <Seo title={settings.site_title} description={settings.meta_description || profile.short_bio} image={settings.og_image} url={`${origin}/`} />
+      <Seo
+        title={settings.site_title}
+        description={settings.meta_description || profile.short_bio}
+        image={settings.og_image}
+        url={`${origin}/`}
+      />
       <JsonLd
         data={{
           "@context": "https://schema.org",

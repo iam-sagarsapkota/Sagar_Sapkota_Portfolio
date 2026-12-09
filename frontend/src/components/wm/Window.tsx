@@ -28,7 +28,13 @@ export function Window({
   const ref = useRef<HTMLElement>(null);
   const focused = useInView(ref, { rootMargin: "-45% 0px -45% 0px" });
   return (
-    <section ref={ref} id={id} aria-labelledby={labelledBy} data-focused={focusable && focused} className={`win ${className}`}>
+    <section
+      ref={ref}
+      id={id}
+      aria-labelledby={labelledBy}
+      data-focused={focusable && focused}
+      className={`win ${className}`}
+    >
       <div className="win-bar" aria-hidden="true">
         <span className="truncate">{title}</span>
       </div>

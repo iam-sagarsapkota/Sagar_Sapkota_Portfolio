@@ -7,7 +7,10 @@ import { SkillIcon } from "../ui/SkillIcon";
 export function ProjectCard({ project }: { project: ProjectSummary }) {
   return (
     <article className="win group relative flex flex-col hover:border-primary">
-      <div className="win-bar group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+      <div
+        className="win-bar group-hover:bg-primary group-hover:text-on-primary"
+        aria-hidden="true"
+      >
         <span className="truncate">~/projects/{project.slug}</span>
       </div>
       {project.cover_image && (

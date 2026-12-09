@@ -28,7 +28,15 @@ function CountUp({ value }: { value: number }) {
   return <span ref={ref}>{reduced ? value : shown}</span>;
 }
 
-export function About({ profile, projectCount, techCount }: { profile: Profile; projectCount: number; techCount: number }) {
+export function About({
+  profile,
+  projectCount,
+  techCount,
+}: {
+  profile: Profile;
+  projectCount: number;
+  techCount: number;
+}) {
   const stats = [
     { value: profile.years_of_experience, suffix: "+", label: "years building software" },
     { value: projectCount, suffix: "", label: "projects shipped" },
@@ -50,7 +58,9 @@ export function About({ profile, projectCount, techCount }: { profile: Profile; 
           />
         ) : null}
         <div className={profile.avatar ? "" : "lg:col-span-2"}>
-          <h2 id="about-title" className="section-title">About me</h2>
+          <h2 id="about-title" className="section-title">
+            About me
+          </h2>
           {profile.long_bio ? (
             <SafeHtml html={profile.long_bio} className="mt-6 max-w-[68ch] text-lg text-muted" />
           ) : (

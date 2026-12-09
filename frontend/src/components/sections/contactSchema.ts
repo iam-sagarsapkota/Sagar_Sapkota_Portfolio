@@ -14,7 +14,11 @@ export const contactSchema = z.object({
     .max(160, "Use 160 characters or fewer.")
     .refine((v) => !/[\r\n]/.test(v), "Remove line breaks.")
     .optional(),
-  message: z.string().trim().min(10, "Write at least 10 characters.").max(5000, "Use 5,000 characters or fewer."),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Write at least 10 characters.")
+    .max(5000, "Use 5,000 characters or fewer."),
   website: z.string().max(200).optional(), // honeypot
 });
 

@@ -9,12 +9,17 @@ export function Experience({ data }: { data: ExperiencePayload }) {
 
   return (
     <Window id="experience" title="git log --graph career" labelledBy="experience-title">
-      <h2 id="experience-title" className="section-title">Where I&apos;ve worked</h2>
+      <h2 id="experience-title" className="section-title">
+        Where I&apos;ve worked
+      </h2>
 
       {/* A real sequence (newest first), drawn as a git graph. */}
       <ol className="mt-10 grid">
         {experience.map((job, i) => (
-          <li key={job.id} className="relative grid grid-cols-[1.25rem_1fr] gap-x-4 pb-12 last:pb-0">
+          <li
+            key={job.id}
+            className="relative grid grid-cols-[1.25rem_1fr] gap-x-4 pb-12 last:pb-0"
+          >
             <span aria-hidden="true" className="relative flex justify-center">
               <span className="absolute top-0 bottom-0 w-px bg-line" />
               <span
@@ -26,7 +31,9 @@ export function Experience({ data }: { data: ExperiencePayload }) {
             <div className="min-w-0">
               <p className="font-mono text-sm text-primary">
                 {dateRange(job.start_date, job.end_date)}
-                {i === 0 && !job.end_date && <span className="ml-2 whitespace-nowrap text-green">(HEAD -&gt; current)</span>}
+                {i === 0 && !job.end_date && (
+                  <span className="ml-2 whitespace-nowrap text-green">(HEAD -&gt; current)</span>
+                )}
               </p>
               <h3 className="mt-1 text-xl font-semibold">
                 {job.role} <span className="font-normal text-muted">at {job.company}</span>
@@ -37,7 +44,9 @@ export function Experience({ data }: { data: ExperiencePayload }) {
                 <ul className="mt-4 grid max-w-[68ch] gap-1.5">
                   {job.achievements.map((a) => (
                     <li key={a} className="flex gap-3">
-                      <span aria-hidden="true" className="font-mono text-green">+</span>
+                      <span aria-hidden="true" className="font-mono text-green">
+                        +
+                      </span>
                       {a}
                     </li>
                   ))}
@@ -85,11 +94,23 @@ export function Experience({ data }: { data: ExperiencePayload }) {
                 {certifications.map((c) => (
                   <li key={c.id} className="flex items-center gap-4">
                     {c.badge_image && (
-                      <img src={c.badge_image} alt="" width={40} height={40} loading="lazy" className="size-10 rounded-sm" />
+                      <img
+                        src={c.badge_image}
+                        alt=""
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                        className="size-10 rounded-sm"
+                      />
                     )}
                     <div>
                       {c.credential_url ? (
-                        <a href={c.credential_url} target="_blank" rel="noopener noreferrer" className="font-medium underline decoration-line underline-offset-4 hover:text-primary">
+                        <a
+                          href={c.credential_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium underline decoration-line underline-offset-4 hover:text-primary"
+                        >
                           {c.name}
                         </a>
                       ) : (

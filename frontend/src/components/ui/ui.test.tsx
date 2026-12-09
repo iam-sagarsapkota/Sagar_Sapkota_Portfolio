@@ -11,8 +11,14 @@ describe("ScrambleText", () => {
 
   it("renders text directly when reduced motion is preferred", () => {
     vi.spyOn(window, "matchMedia").mockImplementation((q: string) => ({
-      matches: q.includes("reduce"), media: q, onchange: null,
-      addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false,
+      matches: q.includes("reduce"),
+      media: q,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
     }));
     const { container } = render(<ScrambleText phrases={["Builder"]} />);
     expect(container.querySelector('[aria-hidden="true"]')?.textContent).toBe("Builder");

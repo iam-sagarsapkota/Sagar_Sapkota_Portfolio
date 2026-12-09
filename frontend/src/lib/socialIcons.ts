@@ -1,8 +1,22 @@
 // Keys must match backend/apps/profiles/social.py
 import type { IconType } from "react-icons";
 import {
-  FaBehance, FaDev, FaDiscord, FaDribbble, FaEnvelope, FaFacebook, FaGithub, FaGitlab,
-  FaGlobe, FaInstagram, FaLinkedin, FaMedium, FaStackOverflow, FaTelegram, FaXTwitter, FaYoutube,
+  FaBehance,
+  FaDev,
+  FaDiscord,
+  FaDribbble,
+  FaEnvelope,
+  FaFacebook,
+  FaGithub,
+  FaGitlab,
+  FaGlobe,
+  FaInstagram,
+  FaLinkedin,
+  FaMedium,
+  FaStackOverflow,
+  FaTelegram,
+  FaXTwitter,
+  FaYoutube,
 } from "react-icons/fa6";
 
 export const SOCIAL_ICONS: Record<string, IconType> = {

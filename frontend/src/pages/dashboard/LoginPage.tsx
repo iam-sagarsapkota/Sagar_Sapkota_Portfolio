@@ -52,37 +52,79 @@ export function LoginPage() {
       <title>Sign in</title>
       <meta name="robots" content="noindex, nofollow" />
       <div className="glass w-full max-w-sm rounded-md p-8">
-        <h1 className="font-display text-3xl font-bold">{step === "password" ? "Sign in" : "Two-factor check"}</h1>
+        <h1 className="font-display text-3xl font-bold">
+          {step === "password" ? "Sign in" : "Two-factor check"}
+        </h1>
         {step === "password" ? (
           <form className="mt-6 grid gap-4" onSubmit={onPassword}>
             <div>
-              <label className="label" htmlFor="username">Username</label>
-              <input id="username" name="username" className="field" autoComplete="username" required />
+              <label className="label" htmlFor="username">
+                Username
+              </label>
+              <input
+                id="username"
+                name="username"
+                className="field"
+                autoComplete="username"
+                required
+              />
             </div>
             <div>
-              <label className="label" htmlFor="password">Password</label>
-              <input id="password" name="password" type="password" className="field" autoComplete="current-password" required />
+              <label className="label" htmlFor="password">
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                className="field"
+                autoComplete="current-password"
+                required
+              />
             </div>
-            <button className="btn btn-primary justify-center" disabled={busy}>{busy ? "Checking…" : "Continue"}</button>
+            <button className="btn btn-primary justify-center" disabled={busy}>
+              {busy ? "Checking…" : "Continue"}
+            </button>
           </form>
         ) : (
           <form className="mt-6 grid gap-4" onSubmit={onOtp}>
             {noDevice ? (
               <p className="text-sm text-muted">
                 This account has no authenticator yet. On the server, run{" "}
-                <code className="text-ink">python manage.py setup_totp &lt;username&gt;</code> and scan the QR code.
+                <code className="text-ink">python manage.py setup_totp &lt;username&gt;</code> and
+                scan the QR code.
               </p>
             ) : (
-              <p className="text-sm text-muted">Enter the 6-digit code from your authenticator app.</p>
+              <p className="text-sm text-muted">
+                Enter the 6-digit code from your authenticator app.
+              </p>
             )}
             <div>
-              <label className="label" htmlFor="token">Code</label>
-              <input id="token" name="token" className="field text-center text-2xl tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required autoFocus />
+              <label className="label" htmlFor="token">
+                Code
+              </label>
+              <input
+                id="token"
+                name="token"
+                className="field text-center text-2xl tracking-[0.4em]"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
+                maxLength={6}
+                required
+                autoFocus
+              />
             </div>
-            <button className="btn btn-primary justify-center" disabled={busy}>{busy ? "Verifying…" : "Verify and sign in"}</button>
+            <button className="btn btn-primary justify-center" disabled={busy}>
+              {busy ? "Verifying…" : "Verify and sign in"}
+            </button>
           </form>
         )}
-        {error && <p role="alert" className="field-error mt-4">{error}</p>}
+        {error && (
+          <p role="alert" className="field-error mt-4">
+            {error}
+          </p>
+        )}
       </div>
     </main>
   );
