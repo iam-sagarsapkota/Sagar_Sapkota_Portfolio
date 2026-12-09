@@ -1,68 +1,94 @@
-import { useState } from "react";
-import { FaBars, FaXmark } from "react-icons/fa6";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { FaLock, FaLockOpen } from "react-icons/fa6";
+import { Link, useLocation } from "react-router";
 
+import { useActiveSection } from "../../hooks/useActiveSection";
 import { ThemeToggle } from "../ui/ThemeToggle";
 
-const LINKS = [
-  { href: "/#about", label: "About" },
-  { href: "/#skills", label: "Skills" },
-  { href: "/#experience", label: "Experience" },
-  { href: "/#work", label: "Work" },
-  { href: "/#contact", label: "Contact" },
+// Workspaces, i3-style: number always shown, name from md up.
+const WORKSPACES = [
+  { id: "about", label: "about" },
+  { id: "skills", label: "skills" },
+  { id: "experience", label: "experience" },
+  { id: "work", label: "work" },
+  { id: "contact", label: "contact" },
 ];
+const IDS = WORKSPACES.map((w) => w.id);
 
+const clockFmt = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 20_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <time dateTime={now.toISOString()} className="hidden tabular-nums sm:inline">
+      {clockFmt.format(now)}
+    </time>
+  );
+}
+
+/** Real connection state, like a VPN/TLS indicator in a bar. */
+function TlsBadge() {
+  const secure = window.location.protocol === "https:";
+  return (
+    <span
+      className={`flex items-center gap-1.5 ${secure ? "text-green" : "text-orange"}`}
+      title={secure ? "Encrypted connection (HTTPS/TLS)" : "Unencrypted connection (development)"}
+    >
+      {secure ? <FaLock aria-hidden /> : <FaLockOpen aria-hidden />}
+      <span>{secure ? "tls" : "http"}</span>
+      <span className="sr-only">{secure ? ": connection is encrypted" : ": connection is not encrypted"}</span>
+    </span>
+  );
+}
+
+/** The status bar: user@host, workspaces (section links), clock, theme. */
 export function Nav({ name }: { name: string }) {
-  const [open, setOpen] = useState(false);
-  const initials = name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2);
+  const onHome = useLocation().pathname === "/";
+  const active = useActiveSection(onHome ? IDS : []);
+  const user = (name.split(" ")[0] || "guest").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  const host = window.location.hostname;
 
   return (
-    <header className="fixed inset-x-0 top-3 z-50">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 btn btn-primary">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bar font-mono text-xs">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-10 btn btn-primary">
         Skip to content
       </a>
-      <nav aria-label="Main" className="container-page glass flex items-center justify-between rounded-full py-2 pr-2 pl-5">
-        <Link to="/" className="font-display text-lg font-bold" aria-label={`${name}, home`}>
-          {initials || "Home"}
-        </Link>
-        <ul className="hidden items-center gap-6 text-sm md:flex">
-          {LINKS.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} className="text-muted hover:text-ink">
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-center gap-2">
+      <nav aria-label="Main" className="flex h-9 items-stretch justify-between gap-2 pr-1">
+        <div className="flex min-w-0 items-stretch">
+          <Link to="/" className="flex items-center bg-primary px-3 font-bold text-on-primary" aria-label={`${name}, home`}>
+            {user}
+            <span className="hidden lg:inline">@{host}</span>
+          </Link>
+          <ul className="flex items-stretch">
+            {WORKSPACES.map((w, i) => {
+              const current = onHome && active === w.id;
+              return (
+                <li key={w.id} className="flex">
+                  <a
+                    href={`/#${w.id}`}
+                    aria-current={current ? "location" : undefined}
+                    className={`flex items-center gap-1.5 border-r border-line px-2.5 sm:px-3 ${
+                      current ? "bg-win text-primary" : "text-muted hover:bg-win hover:text-ink"
+                    }`}
+                  >
+                    <span aria-hidden="true">{i + 1}</span>
+                    <span className="sr-only md:not-sr-only">{w.label}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="flex items-center gap-3 text-muted">
+          <TlsBadge />
+          <Clock />
           <ThemeToggle />
-          <button
-            type="button"
-            className="grid size-10 place-items-center rounded-full border border-line md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? <FaXmark aria-hidden /> : <FaBars aria-hidden />}
-          </button>
         </div>
       </nav>
-      {open && (
-        <ul id="mobile-menu" className="container-page glass mt-2 grid gap-1 rounded-2xl p-3 md:hidden">
-          {LINKS.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 hover:bg-surface">
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
     </header>
   );
 }

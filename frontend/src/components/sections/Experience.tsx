@@ -1,113 +1,112 @@
 import type { ExperiencePayload } from "../../api/types";
 import { dateRange, monthYear } from "../../lib/format";
-import { Reveal } from "../ui/Reveal";
 import { SkillIcon } from "../ui/SkillIcon";
+import { Window } from "../wm/Window";
 
 export function Experience({ data }: { data: ExperiencePayload }) {
   const { experience, education, certifications } = data;
   if (!experience.length && !education.length && !certifications.length) return null;
 
   return (
-    <section id="experience" className="section" aria-labelledby="experience-title">
-      <div className="container-page">
-        <h2 id="experience-title" className="section-title">
-          Where I&apos;ve worked
-        </h2>
+    <Window id="experience" title="git log --graph career" labelledBy="experience-title">
+      <h2 id="experience-title" className="section-title">Where I&apos;ve worked</h2>
 
-        {/* A real sequence, so it is an ordered list with numbered markers. */}
-        <ol className="relative mt-14 border-l border-line pl-8 sm:pl-12">
-          {experience.map((job, i) => (
-            <li key={job.id} className="relative pb-14 last:pb-0">
+      {/* A real sequence (newest first), drawn as a git graph. */}
+      <ol className="mt-10 grid">
+        {experience.map((job, i) => (
+          <li key={job.id} className="relative grid grid-cols-[1.25rem_1fr] gap-x-4 pb-12 last:pb-0">
+            <span aria-hidden="true" className="relative flex justify-center">
+              <span className="absolute top-0 bottom-0 w-px bg-line" />
               <span
-                aria-hidden
-                className="absolute top-1 -left-[calc(2rem+0.8rem)] grid size-[1.6rem] place-items-center rounded-full bg-accent font-display text-xs font-bold text-[#1a1c3a] sm:-left-[calc(3rem+0.8rem)]"
-              >
-                {experience.length - i}
-              </span>
-              <Reveal>
-                <p className="text-sm text-muted">
-                  {dateRange(job.start_date, job.end_date)}
-                  {job.location && <> &nbsp;/&nbsp; {job.location}</>}
-                </p>
-                <h3 className="mt-1 font-display text-2xl font-semibold">
-                  {job.role} <span className="text-muted">at {job.company}</span>
-                </h3>
-                {job.description && <p className="mt-3 max-w-[65ch] text-muted">{job.description}</p>}
-                {job.achievements.length > 0 && (
-                  <ul className="mt-4 grid max-w-[65ch] gap-2">
-                    {job.achievements.map((a) => (
-                      <li key={a} className="flex gap-3">
-                        <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                        {a}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {job.technologies.length > 0 && (
-                  <ul className="mt-5 flex flex-wrap gap-3" aria-label="Technologies used">
-                    {job.technologies.map((t) => (
-                      <li key={t.id}>
-                        <SkillIcon slug={t.icon_slug} name={t.name} size={22} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+                className={`relative mt-1.5 size-3 rounded-full border-2 ${
+                  i === 0 && !job.end_date ? "border-primary bg-primary" : "border-accent bg-win"
+                }`}
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="font-mono text-sm text-primary">
+                {dateRange(job.start_date, job.end_date)}
+                {i === 0 && !job.end_date && <span className="ml-2 whitespace-nowrap text-green">(HEAD -&gt; current)</span>}
+              </p>
+              <h3 className="mt-1 text-xl font-semibold">
+                {job.role} <span className="font-normal text-muted">at {job.company}</span>
+              </h3>
+              {job.location && <p className="font-mono text-xs text-muted">{job.location}</p>}
+              {job.description && <p className="mt-3 max-w-[68ch] text-muted">{job.description}</p>}
+              {job.achievements.length > 0 && (
+                <ul className="mt-4 grid max-w-[68ch] gap-1.5">
+                  {job.achievements.map((a) => (
+                    <li key={a} className="flex gap-3">
+                      <span aria-hidden="true" className="font-mono text-green">+</span>
+                      {a}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {job.technologies.length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-3" aria-label="Technologies used">
+                  {job.technologies.map((t) => (
+                    <li key={t.id}>
+                      <SkillIcon slug={t.icon_slug} name={t.name} size={20} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
 
-        {(education.length > 0 || certifications.length > 0) && (
-          <div className="mt-20 grid gap-12 md:grid-cols-2">
-            {education.length > 0 && (
-              <div>
-                <h3 className="font-display text-2xl font-semibold">Education</h3>
-                <ul className="mt-5 grid gap-5">
-                  {education.map((e) => (
-                    <li key={e.id}>
-                      <p className="font-medium">
-                        {e.degree}
-                        {e.field && `, ${e.field}`}
-                      </p>
-                      <p className="text-sm text-muted">
-                        {e.institution}
-                        {e.start_date && <> &nbsp;/&nbsp; {dateRange(e.start_date, e.end_date)}</>}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {certifications.length > 0 && (
-              <div>
-                <h3 className="font-display text-2xl font-semibold">Certifications</h3>
-                <ul className="mt-5 grid gap-5">
-                  {certifications.map((c) => (
-                    <li key={c.id} className="flex items-center gap-4">
-                      {c.badge_image && (
-                        <img src={c.badge_image} alt="" width={40} height={40} loading="lazy" className="size-10 rounded" />
+      {(education.length > 0 || certifications.length > 0) && (
+        <div className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-2">
+          {education.length > 0 && (
+            <div>
+              <h3 className="font-mono text-sm font-semibold text-accent">education/</h3>
+              <ul className="mt-4 grid gap-4">
+                {education.map((e) => (
+                  <li key={e.id}>
+                    <p className="font-medium">
+                      {e.degree}
+                      {e.field && `, ${e.field}`}
+                    </p>
+                    <p className="text-sm text-muted">
+                      {e.institution}
+                      {e.start_date && <>, {dateRange(e.start_date, e.end_date)}</>}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {certifications.length > 0 && (
+            <div>
+              <h3 className="font-mono text-sm font-semibold text-accent">certifications/</h3>
+              <ul className="mt-4 grid gap-4">
+                {certifications.map((c) => (
+                  <li key={c.id} className="flex items-center gap-4">
+                    {c.badge_image && (
+                      <img src={c.badge_image} alt="" width={40} height={40} loading="lazy" className="size-10 rounded-sm" />
+                    )}
+                    <div>
+                      {c.credential_url ? (
+                        <a href={c.credential_url} target="_blank" rel="noopener noreferrer" className="font-medium underline decoration-line underline-offset-4 hover:text-primary">
+                          {c.name}
+                        </a>
+                      ) : (
+                        <p className="font-medium">{c.name}</p>
                       )}
-                      <div>
-                        {c.credential_url ? (
-                          <a href={c.credential_url} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary">
-                            {c.name}
-                          </a>
-                        ) : (
-                          <p className="font-medium">{c.name}</p>
-                        )}
-                        <p className="text-sm text-muted">
-                          {c.issuer}
-                          {c.issue_date && <> &nbsp;/&nbsp; {monthYear(c.issue_date)}</>}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
+                      <p className="text-sm text-muted">
+                        {c.issuer}
+                        {c.issue_date && <>, {monthYear(c.issue_date)}</>}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </Window>
   );
 }

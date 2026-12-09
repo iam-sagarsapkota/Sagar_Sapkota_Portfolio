@@ -4,7 +4,6 @@ import { Outlet } from "react-router";
 import { siteQuery } from "../api/public";
 import { Footer } from "../components/sections/Footer";
 import { Nav } from "../components/sections/Nav";
-import { Cursor } from "../components/ui/Cursor";
 import { SmoothScroll } from "../components/ui/SmoothScroll";
 import { useBrandColors } from "../hooks/useSiteMeta";
 
@@ -41,9 +40,8 @@ export function PublicLayout() {
   return (
     <>
       <SmoothScroll />
-      <Cursor />
       <Nav name={site.profile.full_name} />
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} className="desktop grid gap-tile pb-0">
         <Outlet context={site} />
       </main>
       <Footer name={site.profile.full_name} />

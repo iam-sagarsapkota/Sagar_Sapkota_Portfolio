@@ -1,114 +1,80 @@
 import { motion } from "motion/react";
-import { lazy, Suspense, useEffect, useState } from "react";
 import { FaDownload } from "react-icons/fa6";
 
-import type { Profile } from "../../api/types";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { HeroFallback } from "../three/HeroFallback";
-import { Magnetic } from "../ui/Magnetic";
+import { type ShellData, userName } from "../../lib/shell";
+import { Terminal } from "../terminal/Terminal";
 import { ScrambleText } from "../ui/ScrambleText";
+import { Window } from "../wm/Window";
 
-const HeroScene = lazy(() => import("../three/HeroScene"));
-
-/** 3D only when motion is allowed, WebGL exists and the device isn't low-power. */
-function useCanRender3D() {
+export function Hero({ shell }: { shell: Omit<ShellData, "history" | "host"> }) {
+  const { profile } = shell;
   const reduced = usePrefersReducedMotion();
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    if (reduced) return;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-    const lowPower =
-      nav.connection?.saveData || (nav.deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 4;
-    const canvas = document.createElement("canvas");
-    const webgl = Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-    if (lowPower || !webgl) return;
-    // Defer until the browser is idle so the 3D bundle never competes with LCP.
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
-    idle(() => setOk(true));
-  }, [reduced]);
-  return ok && !reduced;
-}
-
-export function Hero({ profile }: { profile: Profile }) {
-  const show3D = useCanRender3D();
-  const reduced = usePrefersReducedMotion();
-  const [first, ...rest] = (profile.full_name || "Portfolio").split(" ");
   const phrases = profile.hero_tagline_list.length ? profile.hero_tagline_list : [profile.headline];
+  const user = userName(profile);
 
-  const enter = (delay: number) =>
+  // One orchestrated moment: the shell "prints" its lines in order on load.
+  const line = (i: number) =>
     reduced
       ? {}
       : {
-          initial: { opacity: 0, y: 24 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] as const },
+          initial: { opacity: 0 },
+          animate: { opacity: 1 },
+          transition: { duration: 0.01, delay: 0.15 + i * 0.22 },
         };
 
+  const facts = [
+    profile.location && { key: "location", value: profile.location },
+    profile.years_of_experience > 0 && { key: "uptime", value: `${profile.years_of_experience}+ years` },
+    { key: "status", value: profile.available_for_work ? "available for new work" : "not taking new work" },
+  ].filter((f): f is { key: string; value: string } => Boolean(f));
+
   return (
-    <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-24" aria-labelledby="hero-title">
-      <div className="container-page grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
-        <div>
-          {profile.available_for_work && (
-            <motion.p {...enter(0)} className="mb-6 inline-flex items-center gap-2 text-sm text-muted">
-              <span className="relative flex size-2.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-accent" />
-              </span>
-              Available for new work
-            </motion.p>
-          )}
-          <h1 id="hero-title" className="font-display font-bold">
-            <motion.span
-              {...enter(0.08)}
-              className="block text-[clamp(3.75rem,12vw,8.5rem)] leading-[0.9] font-extrabold [font-stretch:100%]"
-            >
-              {first}
-            </motion.span>
-            <motion.span
-              {...enter(0.18)}
-              className="block text-[clamp(3.75rem,12vw,8.5rem)] leading-[0.9] font-light text-primary [font-stretch:75%]"
-            >
-              {rest.join(" ")}
-            </motion.span>
-          </h1>
-          <motion.p {...enter(0.32)} className="mt-8 min-h-[1.6em] font-display text-xl font-medium sm:text-2xl">
-            <ScrambleText phrases={phrases.filter(Boolean)} />
+    <div className="grid gap-tile pt-12 lg:grid-cols-[1fr_1.15fr]">
+      <Window title={`${user}@${window.location.hostname}: ~/README.md`} labelledBy="hero-title" focusable={false} className="flex flex-col" bodyClassName="win-body flex flex-1 flex-col justify-center font-mono">
+        <motion.p {...line(0)} className="prompt">whoami</motion.p>
+        <motion.h1
+          {...line(1)}
+          id="hero-title"
+          className="mt-2 text-[clamp(2.2rem,5vw,4rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-primary"
+        >
+          {profile.full_name || "Portfolio"}
+        </motion.h1>
+
+        <motion.p {...line(2)} className="prompt mt-6">cat role.txt</motion.p>
+        <motion.p {...line(3)} className="caret mt-1 min-h-[1.6em] text-base font-medium sm:text-lg">
+          <ScrambleText phrases={phrases.filter(Boolean)} />
+        </motion.p>
+        {profile.short_bio && (
+          <motion.p {...line(3)} className="mt-3 max-w-[60ch] font-sans text-base text-muted">
+            {profile.short_bio}
           </motion.p>
-          {profile.short_bio && (
-            <motion.p {...enter(0.4)} className="mt-4 max-w-[52ch] text-lg text-muted">
-              {profile.short_bio}
-            </motion.p>
+        )}
+
+        <motion.dl {...line(4)} className="mt-5 grid max-w-xl grid-cols-[auto_1fr] gap-x-6 text-sm">
+          {facts.map((f) => (
+            <div key={f.key} className="contents">
+              <dt className="text-accent">{f.key}</dt>
+              <dd className={f.key === "status" && profile.available_for_work ? "text-green" : ""}>{f.value}</dd>
+            </div>
+          ))}
+        </motion.dl>
+
+        <motion.div {...line(5)} className="mt-6 flex flex-wrap gap-3">
+          <a href="#work" className="btn btn-primary">View work</a>
+          <a href="#contact" className="btn btn-ghost">Get in touch</a>
+          {profile.resume_pdf && (
+            <a href={profile.resume_pdf} className="btn btn-ghost" download>
+              <FaDownload aria-hidden /> Download CV
+            </a>
           )}
-          <motion.div {...enter(0.5)} className="mt-10 flex flex-wrap gap-3">
-            <Magnetic>
-              <a href="#work" className="btn btn-primary">
-                View work
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <a href="#contact" className="btn btn-ghost">
-                Get in touch
-              </a>
-            </Magnetic>
-            {profile.resume_pdf && (
-              <Magnetic>
-                <a href={profile.resume_pdf} className="btn btn-ghost" download>
-                  <FaDownload aria-hidden /> Download CV
-                </a>
-              </Magnetic>
-            )}
-          </motion.div>
-        </div>
-        <div className="relative mx-auto aspect-square w-full max-w-[34rem]">
-          {show3D ? (
-            <Suspense fallback={<HeroFallback />}>
-              <HeroScene />
-            </Suspense>
-          ) : (
-            <HeroFallback />
-          )}
-        </div>
-      </div>
-    </section>
+        </motion.div>
+      </Window>
+
+      <Window title="psh: interactive shell" labelledBy="shell-title" className="flex flex-col" bodyClassName="relative h-[24rem] lg:h-auto lg:min-h-[26rem] lg:flex-1">
+        <h2 id="shell-title" className="sr-only">Interactive terminal</h2>
+        <Terminal data={shell} />
+      </Window>
+    </div>
   );
 }

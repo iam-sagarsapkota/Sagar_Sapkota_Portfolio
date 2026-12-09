@@ -31,3 +31,22 @@ test("contact form validates before sending", async ({ page }) => {
   await expect(form.getByText("Enter a valid email address.")).toBeVisible();
   await expect(form.getByText("Write at least 10 characters.")).toBeVisible();
 });
+
+test("visitor can use the terminal", async ({ page }) => {
+  await page.goto("/");
+  const input = page.getByLabel(/Terminal command/);
+  const log = page.getByRole("log", { name: "Terminal output" });
+  await input.fill("help");
+  await input.press("Enter");
+  await expect(log.getByText("audit security headers")).toBeVisible();
+  await input.fill("nope");
+  await input.press("Enter");
+  await expect(log.getByText(/command not found: nope/)).toBeVisible();
+  await input.fill("nmap");
+  await input.press("Enter");
+  await expect(log.getByText(/Host is up \(\d+\.\d ms latency\)/)).toBeVisible();
+  await log.getByRole("button", { name: "projects" }).last().click();
+  // The newest output block lists the projects; the first name opens its page.
+  await log.locator(":scope > div").last().getByRole("button").first().click();
+  await expect(page).toHaveURL(/\/projects\//);
+});

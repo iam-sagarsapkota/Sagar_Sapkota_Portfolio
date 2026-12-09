@@ -9,7 +9,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="grid size-10 place-items-center rounded-full border border-line hover:border-primary"
+      className="grid size-8 place-items-center rounded-sm text-muted hover:bg-win hover:text-primary"
       aria-label={`Switch to ${next} theme`}
     >
       {theme === "dark" ? <FaSun aria-hidden /> : <FaMoon aria-hidden />}

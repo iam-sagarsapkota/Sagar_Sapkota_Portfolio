@@ -29,13 +29,13 @@ export function OverviewPage() {
       <h1 className="font-display text-3xl font-bold">Overview</h1>
       <dl className="grid gap-4 sm:grid-cols-3">
         {stats.map((s) => (
-          <Link key={s.label} to={s.to} className="glass rounded-2xl p-5 hover:border-primary">
+          <Link key={s.label} to={s.to} className="glass rounded-md p-5 hover:border-primary">
             <dt className="text-sm text-muted">{s.label}</dt>
             <dd className="mt-1 font-display text-4xl font-bold">{s.value}</dd>
           </Link>
         ))}
       </dl>
-      <section className="glass rounded-2xl p-5" aria-labelledby="chart-title">
+      <section className="glass rounded-md p-5" aria-labelledby="chart-title">
         <h2 id="chart-title" className="font-display text-xl font-semibold">Messages in the last 30 days</h2>
         {data.messages_per_day.length === 0 ? (
           <p className="mt-4 text-sm text-muted">No messages in the last 30 days.</p>

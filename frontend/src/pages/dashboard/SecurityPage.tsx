@@ -82,7 +82,7 @@ function Devices() {
       </ul>
       {pending ? (
         <form
-          className="glass grid max-w-md gap-4 rounded-2xl p-5"
+          className="glass grid max-w-md gap-4 rounded-md p-5"
           onSubmit={(e) => {
             e.preventDefault();
             confirm.mutate(String(new FormData(e.currentTarget).get("token")));

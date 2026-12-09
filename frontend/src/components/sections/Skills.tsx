@@ -1,18 +1,23 @@
 import type { SkillCategory } from "../../api/types";
-import { Reveal } from "../ui/Reveal";
 import { SkillIcon } from "../ui/SkillIcon";
+import { Window } from "../wm/Window";
 
-function Ring({ value }: { value: number }) {
-  const r = 15;
-  const c = 2 * Math.PI * r;
+const CELLS = 10;
+
+/** htop-style meter: [|||||||   ] 72%. Text, so it inherits the theme. */
+function Meter({ value }: { value: number }) {
+  const filled = Math.round((Math.max(0, Math.min(100, value)) / 100) * CELLS);
   return (
-    <svg viewBox="0 0 36 36" className="size-9 -rotate-90" aria-hidden="true">
-      <circle cx="18" cy="18" r={r} fill="none" stroke="var(--c-line)" strokeWidth="3" />
-      <circle
-        cx="18" cy="18" r={r} fill="none" stroke="var(--c-primary)" strokeWidth="3" strokeLinecap="round"
-        strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)}
-      />
-    </svg>
+    <span className="font-mono text-xs whitespace-pre" title={`${value}% proficiency`}>
+      <span aria-hidden="true">
+        <span className="text-muted">[</span>
+        <span className="text-green">{"|".repeat(filled)}</span>
+        <span>{" ".repeat(CELLS - filled)}</span>
+        <span className="text-muted">]</span>
+        <span className="ml-2 inline-block w-[4ch] text-right text-muted">{value}%</span>
+      </span>
+      <span className="sr-only">{value}% proficiency</span>
+    </span>
   );
 }
 
@@ -20,40 +25,27 @@ export function Skills({ categories }: { categories: SkillCategory[] }) {
   const withSkills = categories.filter((c) => c.skills.length > 0);
   if (!withSkills.length) return null;
   return (
-    <section id="skills" className="section" aria-labelledby="skills-title">
-      <div className="container-page">
-        <h2 id="skills-title" className="section-title">
-          Tools I work with every day
-        </h2>
-        <div className="mt-14 grid gap-12">
-          {withSkills.map((cat) => (
-            <div key={cat.id} className="grid gap-5 md:grid-cols-[12rem_1fr]">
-              <h3 className="font-display text-xl font-semibold text-muted">{cat.name}</h3>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-3">
-                {cat.skills.map((skill, i) => (
-                  <li key={skill.id}>
-                    <Reveal delay={Math.min(i * 0.04, 0.4)}>
-                      <div className="glass flex items-center gap-3 rounded-2xl p-3">
-                        <SkillIcon slug={skill.icon_slug} name={skill.name} />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-medium leading-tight">{skill.name}</p>
-                          {skill.years_used > 0 && (
-                            <p className="text-xs text-muted">{skill.years_used} yrs</p>
-                          )}
-                        </div>
-                        <div className="relative" title={`${skill.proficiency}% proficiency`}>
-                          <Ring value={skill.proficiency} />
-                          <span className="sr-only">{skill.proficiency}% proficiency</span>
-                        </div>
-                      </div>
-                    </Reveal>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+    <Window id="skills" title="ls -l ~/skills" labelledBy="skills-title">
+      <h2 id="skills-title" className="section-title">Tools I work with every day</h2>
+      <div className="mt-10 grid gap-10 xl:grid-cols-2">
+        {withSkills.map((cat) => (
+          <div key={cat.id}>
+            <h3 className="font-mono text-sm font-semibold text-accent">{cat.name.toLowerCase().replace(/\s+/g, "-")}/</h3>
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {cat.skills.map((skill) => (
+                <li key={skill.id} className="flex items-center gap-3 py-2">
+                  <SkillIcon slug={skill.icon_slug} name={skill.name} size={20} />
+                  <span className="min-w-0 flex-1 truncate font-medium">{skill.name}</span>
+                  {skill.years_used > 0 && (
+                    <span className="hidden font-mono text-xs text-muted sm:inline">{skill.years_used}y</span>
+                  )}
+                  <Meter value={skill.proficiency} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-    </section>
+    </Window>
   );
 }

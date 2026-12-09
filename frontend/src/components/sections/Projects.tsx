@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 
 import { projectsQuery } from "../../api/public";
 import type { SkillCategory } from "../../api/types";
+import { Window } from "../wm/Window";
 import { ProjectCard } from "./ProjectCard";
 
 export function Projects({ categories }: { categories: SkillCategory[] }) {
@@ -22,23 +23,20 @@ export function Projects({ categories }: { categories: SkillCategory[] }) {
   };
 
   return (
-    <section id="work" className="section" aria-labelledby="work-title">
-      <div className="container-page">
+    <Window id="work" title="~/projects" labelledBy="work-title">
         <h2 id="work-title" className="section-title">
           Selected work
         </h2>
 
         {filters.length > 0 && (
           <div role="group" aria-label="Filter projects by technology" className="mt-8 flex flex-wrap gap-2">
-            {[{ id: 0, name: "All", icon_slug: "" }, ...filters].map((f) => (
+            {[{ id: 0, name: "all", icon_slug: "" }, ...filters].map((f) => (
               <button
                 key={f.id}
                 type="button"
                 aria-pressed={tech === f.icon_slug}
                 onClick={() => choose(f.icon_slug)}
-                className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                  tech === f.icon_slug ? "border-accent bg-accent text-[#1a1c3a]" : "border-line hover:border-primary"
-                }`}
+                className="chip"
               >
                 {f.name}
               </button>
@@ -51,7 +49,7 @@ export function Projects({ categories }: { categories: SkillCategory[] }) {
           {data && data.results.length === 0 && (
             <p className="mt-10 text-muted">No projects use this technology yet. Choose another filter.</p>
           )}
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid gap-tile md:grid-cols-2 xl:grid-cols-3">
             {data?.results.map((p) => <ProjectCard key={p.id} project={p} />)}
           </div>
         </div>
@@ -61,7 +59,7 @@ export function Projects({ categories }: { categories: SkillCategory[] }) {
             <button type="button" className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
               Previous
             </button>
-            <span className="text-sm text-muted">
+            <span className="font-mono text-sm text-muted">
               Page {page} of {data.num_pages}
             </span>
             <button
@@ -74,7 +72,6 @@ export function Projects({ categories }: { categories: SkillCategory[] }) {
             </button>
           </nav>
         )}
-      </div>
-    </section>
+    </Window>
   );
 }

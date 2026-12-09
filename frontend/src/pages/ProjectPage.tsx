@@ -20,23 +20,27 @@ export function ProjectPage() {
   if (isPending || !p) return <div className="min-h-svh" aria-busy="true" />;
 
   return (
-    <article className="container-page pt-36 pb-24">
+    <article className="win mt-12" data-focused="true">
+      <div className="win-bar" aria-hidden="true">
+        <span className="truncate">~/projects/{p.slug}/README.md</span>
+      </div>
+      <div className="win-body">
       <Seo title={`${p.title} — ${site.profile.full_name}`} description={p.summary} image={p.cover_image} url={`${window.location.origin}/projects/${p.slug}`} />
-      <Link to="/#work" className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink">
-        <FaArrowLeft aria-hidden /> All projects
+      <Link to="/#work" className="inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-primary">
+        <FaArrowLeft aria-hidden /> cd ../projects
       </Link>
-      <h1 className="mt-6 max-w-[18ch] font-display text-[clamp(2.5rem,7vw,5rem)] font-bold [font-stretch:85%]">{p.title}</h1>
+      <h1 className="mt-6 max-w-[22ch] text-[clamp(2rem,5.5vw,3.75rem)] font-extrabold tracking-[-0.03em] text-primary">{p.title}</h1>
       {p.summary && <p className="mt-5 max-w-[60ch] text-xl text-muted">{p.summary}</p>}
       <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
         {p.role && (
           <div>
-            <dt className="text-muted">Role</dt>
+            <dt className="font-mono text-xs text-accent">role</dt>
             <dd className="font-medium">{p.role}</dd>
           </div>
         )}
         {p.start_date && (
           <div>
-            <dt className="text-muted">When</dt>
+            <dt className="font-mono text-xs text-accent">when</dt>
             <dd className="font-medium">{dateRange(p.start_date, p.end_date)}</dd>
           </div>
         )}
@@ -54,13 +58,13 @@ export function ProjectPage() {
         )}
       </div>
       {p.cover_image && (
-        <img src={p.cover_image} alt="" width={1200} height={750} className="mt-12 w-full rounded-3xl object-cover" />
+        <img src={p.cover_image} alt="" width={1200} height={750} className="mt-10 w-full rounded-[4px] border border-line object-cover" />
       )}
       <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_16rem]">
         <SafeHtml html={p.description} className="max-w-[68ch] text-lg" />
         {p.tech_stack.length > 0 && (
           <aside aria-labelledby="stack-title">
-            <h2 id="stack-title" className="font-display text-lg font-semibold">Built with</h2>
+            <h2 id="stack-title" className="font-mono text-sm font-semibold text-accent">built-with/</h2>
             <ul className="mt-4 grid gap-3">
               {p.tech_stack.map((t) => (
                 <li key={t.id} className="flex items-center gap-3">
@@ -75,12 +79,13 @@ export function ProjectPage() {
         <section aria-label="Gallery" className="mt-16 grid gap-6 sm:grid-cols-2">
           {p.gallery.map((img) => (
             <figure key={img.id}>
-              <img src={img.image} alt={img.alt_text} loading="lazy" className="w-full rounded-2xl" />
+              <img src={img.image} alt={img.alt_text} loading="lazy" className="w-full rounded-[4px] border border-line" />
               {img.caption && <figcaption className="mt-2 text-sm text-muted">{img.caption}</figcaption>}
             </figure>
           ))}
         </section>
       )}
+      </div>
     </article>
   );
 }
