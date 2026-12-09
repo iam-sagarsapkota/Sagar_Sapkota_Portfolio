@@ -106,7 +106,9 @@ jobs:
         include:
           - { name: backend, context: backend, file: backend/Dockerfile, target: runtime }
           - { name: frontend, context: ., file: frontend/Dockerfile, target: runtime }
-    steps:
+    env:
+      IMAGE: ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}:${{ github.sha }}-amd64
+    steps: &image-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build
@@ -116,19 +118,73 @@ jobs:
           file: ${{ matrix.file }}
           target: ${{ matrix.target }}
           load: true
-          tags: ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}:${{ github.sha }}
+          tags: ${{ env.IMAGE }}
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}:${{ github.sha }}
+          image-ref: ${{ env.IMAGE }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+      - name: Smoke test (backend boots with production settings)
+        if: matrix.name == 'backend'
+        run: |
+          docker run --rm --entrypoint python \
+            -e DJANGO_SECRET_KEY=ci-only-placeholder-not-a-secret-0123456789abcdefghijklmnop \
+            -e DJANGO_ADMIN_URL=ci-hidden-admin/ -e IP_HASH_SALT=ci -e TURNSTILE_SECRET_KEY=ci \
+            -e TURNSTILE_SITE_KEY=ci -e EMAIL_HOST=smtp.invalid -e DATABASE_URL=sqlite:////tmp/ci.db \
+            "$IMAGE" manage.py check --deploy --fail-level WARNING
+      - name: Smoke test (frontend serves the site)
+        if: matrix.name == 'frontend'
+        run: |
+          docker run -d --name web -p 127.0.0.1:8080:8080 -e DJANGO_ADMIN_URL=ci-hidden-admin/ \
+            --add-host backend:127.0.0.1 "$IMAGE"
+          for _ in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+          curl -fsS -o /dev/null -w "GET / -> %{http_code}\n" http://127.0.0.1:8080/
+          docker rm -f web
       - name: Push to GHCR (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}:${{ github.sha }}
+          docker push "$IMAGE"
+
+  # Same build, scan and smoke tests on native ARM runners (Oracle Cloud Ampere, Raspberry Pi).
+  images-arm64:
+    needs: [backend, frontend, secrets-and-sast]
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - { name: backend, context: backend, file: backend/Dockerfile, target: runtime }
+          - { name: frontend, context: ., file: frontend/Dockerfile, target: runtime }
+    env:
+      IMAGE: ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}:${{ github.sha }}-arm64
+    steps: *image-steps
+
+  # One multi-arch tag (:<sha>) so any server pulls the right image for its CPU.
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [images, images-arm64]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        name: [backend, frontend]
+    steps:
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Create multi-arch tag
+        env:
+          REPO: ghcr.io/iam-sagarsapkota/portfolio-${{ matrix.name }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker buildx imagetools create -t "$REPO:${{ github.sha }}" \
+            "$REPO:${{ github.sha }}-amd64" "$REPO:${{ github.sha }}-arm64"
+          docker buildx imagetools inspect "$REPO:${{ github.sha }}"
 
   deploy:
     # Manual only, and gated by the "production" environment's required reviewers.
@@ -146,6 +202,7 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # shellcheck disable=SC2029  # $TAG is meant to expand here, on the runner
           ssh deploy@"$SSH_HOST" "cd /srv/portfolio && sed -i 's/^TAG=.*/TAG=$TAG/' .env && docker compose -f compose.prod.yml pull && docker compose -f compose.prod.yml up -d && sleep 20 && docker compose -f compose.prod.yml exec -T backend python -c \"import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/health/').read())\""
       - name: Smoke test
         run: curl -fsS https://sagarsapkota.work/health/ && curl -fsS -o /dev/null https://sagarsapkota.work/

@@ -26,18 +26,26 @@ Production values never go in git. They live in `~/portfolio-prod.env` on your c
 
 ## 2. Create and harden the server
 
-Any provider works (Hetzner, DigitalOcean, Vultr, …): **Ubuntu 24.04 LTS or newer, 2 GB RAM**,
-created with your SSH public key (`~/.ssh/id_ed25519.pub`).
+Images are built for both **x86 (amd64)** and **ARM (arm64)**, so any of these work:
+
+- **Oracle Cloud Always Free:** an *Ampere A1* (ARM) instance, Ubuntu 24.04 (aarch64),
+  e.g. 2 OCPU / 12 GB RAM (the free allowance is up to 4 OCPU / 24 GB in total). Upload your SSH
+  public key when creating it. Keep the default VCN security list (inbound TCP 22 only).
+  Log in as **`ubuntu`**.
+- **Any paid VPS** (Hetzner, DigitalOcean, Vultr, …): Ubuntu 24.04 LTS or newer, 2 GB RAM,
+  created with your SSH key. Log in as **`root`** (or the provider's sudo user).
 
 ```bash
-ssh root@SERVER_IP
+ssh ubuntu@SERVER_IP            # or root@SERVER_IP
 curl -fsSLO https://raw.githubusercontent.com/iam-sagarsapkota/Sagar_Sapkota_Portfolio/main/scripts/server_bootstrap.sh
 less server_bootstrap.sh        # read what it does
-bash server_bootstrap.sh
+sudo bash server_bootstrap.sh
 ```
 
-Keep that session open and, in a **second** terminal, confirm `ssh deploy@SERVER_IP` works.
-From now on root login and passwords are disabled.
+It creates two users with your SSH key: an **admin** user with sudo (`ubuntu` on Oracle, `admin`
+when run as root) and **`deploy`**, which runs the site and has no sudo. Keep the session open
+and, in a **second** terminal, confirm both `ssh ADMIN@SERVER_IP` and `ssh deploy@SERVER_IP`
+work. Root login and passwords are then disabled.
 
 ## 3. Copy the files and start
 
@@ -69,7 +77,7 @@ Migrations and `check --deploy` run automatically when the backend starts.
 
 - https://sagarsapkota.work loads; http:// redirects to https://.
 - Sign in at https://sagarsapkota.work/dashboard (password, then the 6-digit code).
-- On the server: `sudo ss -tulpn` shows only SSH listening publicly.
+- On the server (as the admin user): `sudo ss -tulpn` shows only SSH listening publicly.
 - https://securityheaders.com and https://www.ssllabs.com/ssltest/ for the domain.
 - Send yourself a message through the contact form.
 
