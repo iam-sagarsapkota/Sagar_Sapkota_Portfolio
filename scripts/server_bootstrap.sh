@@ -121,8 +121,20 @@ APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
 
+echo "==> swap (lets a 1 GB server ride out memory peaks)"
+if [ -z "$(swapon --noheadings --show)" ]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile >/dev/null
+  swapon /swapfile
+  grep -q '^/swapfile ' /etc/fstab || echo "/swapfile none swap sw 0 0" >> /etc/fstab
+else
+  echo "swap already present: leaving it as is"
+fi
+
 echo "==> kernel settings"
 echo "vm.overcommit_memory = 1" > /etc/sysctl.d/90-redis.conf
+echo "vm.swappiness = 10" > /etc/sysctl.d/91-swap.conf
 sysctl -q --system
 
 echo "==> app directory"
