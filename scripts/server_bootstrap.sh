@@ -33,7 +33,10 @@ export DEBIAN_FRONTEND=noninteractive
 # Public keys only, without any options prefix (Oracle's root key has a "please login as ubuntu" command).
 collect_keys() {
   for f in /root/.ssh/authorized_keys "/home/$ADMIN_USER/.ssh/authorized_keys" "/home/$DEPLOY_USER/.ssh/authorized_keys"; do
-    [ -r "$f" ] && grep -oE '(ssh-(ed25519|rsa)|ecdsa-sha2-nistp[0-9]+|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com) [A-Za-z0-9+/=]+( .*)?$' "$f"
+    # "if", not "[ ] &&": a missing last file must not fail the pipeline under set -e/pipefail.
+    if [ -r "$f" ]; then
+      grep -oE '(ssh-(ed25519|rsa)|ecdsa-sha2-nistp[0-9]+|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com) [A-Za-z0-9+/=]+( .*)?$' "$f" || true
+    fi
   done | sort -u
 }
 
