@@ -35,6 +35,9 @@ Images are built for both **x86 (amd64)** and **ARM (arm64)**, so any of these w
 - **DigitalOcean:** a *Basic* Droplet, Ubuntu 24.04 LTS, 1 GB RAM is enough (the bootstrap adds
   2 GB of swap; resize to 2 GB later if needed). Choose *SSH key* authentication, not a password.
   Log in as **`root`**.
+- **Linode (Akamai):** a *Shared CPU* **Nanode 1 GB**, image Ubuntu 24.04 LTS, with your SSH key
+  ticked under *SSH Keys*. Set a strong root password (needed only for the LISH web console).
+  Log in as **`root`**.
 - **Any other VPS** (Hetzner, Vultr, …): Ubuntu 24.04 LTS or newer, 1 GB RAM or more,
   created with your SSH key. Log in as **`root`** (or the provider's sudo user).
 
