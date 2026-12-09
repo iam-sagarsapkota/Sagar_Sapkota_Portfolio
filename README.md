@@ -64,7 +64,8 @@ pip-compile --generate-hashes --strip-extras --allow-unsafe -o requirements-dev.
 
 Production is `compose.prod.yml` on a small VPS behind a Cloudflare Tunnel (no
 open inbound ports). Images are built by CI and pushed to GHCR; deployment is
-a manual, approval-gated workflow. Steps: spec §12–§13 and §16 (pre-launch checklist).
+a manual, approval-gated workflow. Step-by-step guide: [`docs/DEPLOY.md`](docs/DEPLOY.md)
+(server hardening: `scripts/server_bootstrap.sh`; production `.env`: `scripts/make_prod_env.py`).
 
 ## Rules that always apply
 
