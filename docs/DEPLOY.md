@@ -32,7 +32,13 @@ Images are built for both **x86 (amd64)** and **ARM (arm64)**, so any of these w
   e.g. 2 OCPU / 12 GB RAM (the free allowance is up to 4 OCPU / 24 GB in total). Upload your SSH
   public key when creating it. Keep the default VCN security list (inbound TCP 22 only).
   Log in as **`ubuntu`**.
-- **Any paid VPS** (Hetzner, DigitalOcean, Vultr, …): Ubuntu 24.04 LTS or newer, 2 GB RAM,
+- **DigitalOcean:** a *Basic* Droplet, Ubuntu 24.04 LTS, 1 GB RAM is enough (the bootstrap adds
+  2 GB of swap; resize to 2 GB later if needed). Choose *SSH key* authentication, not a password.
+  Log in as **`root`**.
+- **Linode (Akamai):** a *Shared CPU* **Nanode 1 GB**, image Ubuntu 24.04 LTS, with your SSH key
+  ticked under *SSH Keys*. Set a strong root password (needed only for the LISH web console).
+  Log in as **`root`**.
+- **Any other VPS** (Hetzner, Vultr, …): Ubuntu 24.04 LTS or newer, 1 GB RAM or more,
   created with your SSH key. Log in as **`root`** (or the provider's sudo user).
 
 ```bash
