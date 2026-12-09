@@ -122,14 +122,16 @@ APT::Periodic::Unattended-Upgrade "1";
 EOF
 
 echo "==> swap (lets a 1 GB server ride out memory peaks)"
-if [ -z "$(swapon --noheadings --show)" ]; then
+# Some providers (e.g. Linode) ship a small swap partition; top up with a file when total swap < 1.5 GB.
+SWAP_MB=$(free -m | awk '/^Swap:/ {print $2}')
+if [ "$SWAP_MB" -lt 1536 ] && [ ! -f /swapfile ]; then
   fallocate -l 2G /swapfile
   chmod 600 /swapfile
   mkswap /swapfile >/dev/null
   swapon /swapfile
   grep -q '^/swapfile ' /etc/fstab || echo "/swapfile none swap sw 0 0" >> /etc/fstab
 else
-  echo "swap already present: leaving it as is"
+  echo "swap already ${SWAP_MB} MB (or /swapfile exists): leaving it as is"
 fi
 
 echo "==> kernel settings"
