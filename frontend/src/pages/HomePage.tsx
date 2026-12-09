@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { useOutletContext } from "react-router";
 
 import { experienceQuery, projectsQuery, skillsQuery, testimonialsQuery } from "../api/public";
@@ -23,6 +23,16 @@ export function HomePage() {
   const testimonials = useQuery(testimonialsQuery);
   const { profile, settings, social_links } = site;
   const origin = window.location.origin;
+  const shell = useMemo(
+    () => ({
+      profile,
+      socials: social_links,
+      skills: skills.data ?? [],
+      experience: experience.data?.experience ?? [],
+      projects: projects.data?.results ?? [],
+    }),
+    [profile, social_links, skills.data, experience.data, projects.data],
+  );
 
   return (
     <>
@@ -39,7 +49,7 @@ export function HomePage() {
           sameAs: social_links.filter((l) => l.url.startsWith("https://")).map((l) => l.url),
         }}
       />
-      <Hero profile={profile} />
+      <Hero shell={shell} />
       <About
         profile={profile}
         projectCount={projects.data?.count ?? 0}

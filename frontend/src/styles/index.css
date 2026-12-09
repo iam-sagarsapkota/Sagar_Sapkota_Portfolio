@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/martian-mono/wdth.css"; /* wght 100–800 + wdth 75–112.5 */
+@import "@fontsource-variable/jetbrains-mono/wght.css"; /* wght 100–800, ligatures */
 @import "@fontsource-variable/instrument-sans";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -62,8 +62,8 @@
   /* kept for the dashboard, which shares these names */
   --color-surface: var(--c-win);
   --color-surface-solid: var(--c-win);
-  --font-mono: "Martian Mono Variable", ui-monospace, "DejaVu Sans Mono", monospace;
-  --font-display: "Martian Mono Variable", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "DejaVu Sans Mono", monospace;
+  --font-display: "JetBrains Mono Variable", ui-monospace, monospace;
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -82,7 +82,7 @@
   h1, h2, h3, h4 {
     font-family: var(--font-mono);
     line-height: 1.15;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
@@ -143,8 +143,7 @@
 
   .section-title {
     font-size: clamp(1.5rem, 3.2vw, 2.25rem);
-    font-weight: 700;
-    font-stretch: 100%;
+    font-weight: 800;
     max-width: 28ch;
   }
 
@@ -214,6 +213,25 @@
     animation: caret 1.1s steps(1) infinite;
   }
   @keyframes caret { 50% { opacity: 0; } }
+}
+
+/* ── Interactive shell ── */
+@layer components {
+  .shell { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; font-variant-ligatures: none; }
+  .shell-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    color: var(--c-ink);
+    caret-color: var(--c-primary);
+    outline: none;
+  }
+  .shell-cmd {
+    color: var(--c-accent);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+  .shell-cmd:hover { color: var(--c-primary); }
 }
 
 /* Lenis */

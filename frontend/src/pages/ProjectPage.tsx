@@ -29,7 +29,7 @@ export function ProjectPage() {
       <Link to="/#work" className="inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-primary">
         <FaArrowLeft aria-hidden /> cd ../projects
       </Link>
-      <h1 className="mt-6 max-w-[22ch] text-[clamp(2rem,5.5vw,3.75rem)] font-extrabold tracking-[-0.03em] text-primary [font-stretch:87.5%]">{p.title}</h1>
+      <h1 className="mt-6 max-w-[22ch] text-[clamp(2rem,5.5vw,3.75rem)] font-extrabold tracking-[-0.03em] text-primary">{p.title}</h1>
       {p.summary && <p className="mt-5 max-w-[60ch] text-xl text-muted">{p.summary}</p>}
       <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
         {p.role && (

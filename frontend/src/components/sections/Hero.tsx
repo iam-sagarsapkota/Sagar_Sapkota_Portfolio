@@ -1,40 +1,17 @@
 import { motion } from "motion/react";
-import { lazy, Suspense, useEffect, useState } from "react";
 import { FaDownload } from "react-icons/fa6";
 
-import type { Profile } from "../../api/types";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { HeroFallback } from "../three/HeroFallback";
+import { type ShellData, userName } from "../../lib/shell";
+import { Terminal } from "../terminal/Terminal";
 import { ScrambleText } from "../ui/ScrambleText";
 import { Window } from "../wm/Window";
 
-const HeroScene = lazy(() => import("../three/HeroScene"));
-
-/** 3D only when motion is allowed, WebGL exists and the device isn't low-power. */
-function useCanRender3D() {
-  const reduced = usePrefersReducedMotion();
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    if (reduced) return;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-    const lowPower =
-      nav.connection?.saveData || (nav.deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 4;
-    const canvas = document.createElement("canvas");
-    const webgl = Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-    const wide = window.matchMedia("(min-width: 1024px)").matches; // graph window is desktop-only
-    if (lowPower || !webgl || !wide) return;
-    // Defer until the browser is idle so the 3D bundle never competes with LCP.
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
-    idle(() => setOk(true));
-  }, [reduced]);
-  return ok && !reduced;
-}
-
-export function Hero({ profile }: { profile: Profile }) {
-  const show3D = useCanRender3D();
+export function Hero({ shell }: { shell: Omit<ShellData, "history" | "host"> }) {
+  const { profile } = shell;
   const reduced = usePrefersReducedMotion();
   const phrases = profile.hero_tagline_list.length ? profile.hero_tagline_list : [profile.headline];
-  const user = (profile.full_name.split(" ")[0] || "guest").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  const user = userName(profile);
 
   // One orchestrated moment: the shell "prints" its lines in order on load.
   const line = (i: number) =>
@@ -53,13 +30,13 @@ export function Hero({ profile }: { profile: Profile }) {
   ].filter((f): f is { key: string; value: string } => Boolean(f));
 
   return (
-    <div className="grid gap-tile pt-12 lg:min-h-[calc(100svh-3.75rem)] lg:grid-cols-[1.35fr_1fr]">
-      <Window title={`${user}@${window.location.hostname}: ~`} labelledBy="hero-title" className="flex flex-col" bodyClassName="win-body flex flex-1 flex-col justify-center font-mono">
+    <div className="grid gap-tile pt-12 lg:min-h-[calc(100svh-3.75rem)] lg:grid-cols-[1fr_1.1fr]">
+      <Window title={`${user}@${window.location.hostname}: ~/README.md`} labelledBy="hero-title" focusable={false} className="flex flex-col" bodyClassName="win-body flex flex-1 flex-col justify-center font-mono">
         <motion.p {...line(0)} className="prompt">whoami</motion.p>
         <motion.h1
           {...line(1)}
           id="hero-title"
-          className="mt-3 text-[clamp(2.4rem,7.5vw,5.75rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-primary [font-stretch:87.5%]"
+          className="mt-3 text-[clamp(2.4rem,6vw,4.75rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-primary"
         >
           {profile.full_name || "Portfolio"}
         </motion.h1>
@@ -94,18 +71,9 @@ export function Hero({ profile }: { profile: Profile }) {
         </motion.div>
       </Window>
 
-      <Window title="~/system-graph" focusable={false} className="hidden lg:flex lg:flex-col" bodyClassName="relative flex-1 bg-bg">
-        <div className="absolute inset-0 grid place-items-center p-6">
-          <div className="aspect-square w-full max-w-[30rem]">
-            {show3D ? (
-              <Suspense fallback={<HeroFallback />}>
-                <HeroScene />
-              </Suspense>
-            ) : (
-              <HeroFallback />
-            )}
-          </div>
-        </div>
+      <Window title="psh: interactive shell" labelledBy="shell-title" className="flex flex-col" bodyClassName="relative h-[28rem] lg:h-auto lg:flex-1">
+        <h2 id="shell-title" className="sr-only">Interactive terminal</h2>
+        <Terminal data={shell} />
       </Window>
     </div>
   );
