@@ -13,7 +13,12 @@ export class ApiError extends Error {
   fields?: Record<string, unknown>;
 
   constructor(status: number, body: Partial<ApiErrorBody> | null) {
-    super(body?.error?.message ?? `Request failed (${status})`);
+    super(
+      body?.error?.message ??
+        (status === 413
+          ? "The upload is too large. Files must be 5 MB or smaller."
+          : `Request failed (${status})`),
+    );
     this.status = status;
     this.code = body?.error?.code ?? "error";
     this.fields = body?.error?.fields;
