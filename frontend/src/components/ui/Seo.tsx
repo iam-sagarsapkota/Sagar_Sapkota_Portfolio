@@ -1,5 +1,15 @@
 /** React 19 hoists <title>/<meta>/<link> rendered anywhere into <head>. */
-export function Seo({ title, description, image, url }: { title: string; description?: string; image?: string | null; url?: string }) {
+export function Seo({
+  title,
+  description,
+  image,
+  url,
+}: {
+  title: string;
+  description?: string;
+  image?: string | null;
+  url?: string;
+}) {
   return (
     <>
       <title>{title}</title>

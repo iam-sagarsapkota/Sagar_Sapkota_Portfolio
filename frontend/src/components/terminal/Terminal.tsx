@@ -1,4 +1,12 @@
-import { type KeyboardEvent, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router";
 
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
@@ -63,7 +71,11 @@ function Segment({ seg, onRun }: { seg: Seg; onRun: (c: string) => void }) {
   if (seg.href) {
     const external = /^https?:/.test(seg.href) && !seg.href.startsWith(window.location.origin);
     return (
-      <a href={seg.href} className={`underline underline-offset-2 hover:text-primary ${cls}`} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      <a
+        href={seg.href}
+        className={`underline underline-offset-2 hover:text-primary ${cls}`}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
         {seg.text}
       </a>
     );
@@ -96,12 +108,15 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
   const [history, setHistory] = useState<string[]>([]);
   const [cursor, setCursor] = useState<number | null>(null);
   const [overflow, setOverflow] = useState(false);
-  const [entries, setEntries] = useState<Entry[]>(() => [{ id: 0, input: "neofetch", lines: welcome({ ...data, host, history: [] }) }]);
+  const [entries, setEntries] = useState<Entry[]>(() => [
+    { id: 0, input: "neofetch", lines: welcome({ ...data, host, history: [] }) },
+  ]);
 
   // Refresh the welcome screen once the data has loaded, until the visitor types.
   const touched = useRef(false);
   useEffect(() => {
-    if (!touched.current) setEntries([{ id: 0, input: "neofetch", lines: welcome({ ...data, host, history: [] }) }]);
+    if (!touched.current)
+      setEntries([{ id: 0, input: "neofetch", lines: welcome({ ...data, host, history: [] }) }]);
   }, [data, host]);
 
   // Keep the newest output in view by scrolling the pane, never the page.
@@ -123,7 +138,8 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
     (raw: string) => {
       touched.current = true;
       const input = raw.trim();
-      const nextHistory = input && input !== history.at(-1) ? [...history, input].slice(-50) : history;
+      const nextHistory =
+        input && input !== history.at(-1) ? [...history, input].slice(-50) : history;
       const result = run(input, { ...data, host, history: nextHistory }, hints.current);
       setHistory(nextHistory);
       setCursor(null);
@@ -139,13 +155,28 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
         add({ id, input, lines: result.lines, pending: true });
         result
           .task()
-          .catch(() => [[{ text: "error: the request failed. Check your connection and try again.", tone: "red" as Tone }]])
-          .then((more) => setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, lines: [...e.lines, ...more], pending: false } : e))));
+          .catch(() => [
+            [
+              {
+                text: "error: the request failed. Check your connection and try again.",
+                tone: "red" as Tone,
+              },
+            ],
+          ])
+          .then((more) =>
+            setEntries((prev) =>
+              prev.map((e) =>
+                e.id === id ? { ...e, lines: [...e.lines, ...more], pending: false } : e,
+              ),
+            ),
+          );
       } else {
         add({ id, input, lines: result.lines });
       }
       if (fx?.kind === "scroll") {
-        document.getElementById(fx.id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        document
+          .getElementById(fx.id)
+          ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
       } else if (fx?.kind === "navigate") {
         navigate(fx.to);
       } else if (fx?.kind === "theme" && (fx.theme === "toggle" || fx.theme !== theme)) {
@@ -185,7 +216,17 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
       else {
         const prefix = commonPrefix(options);
         if (prefix.length > value.length) setValue(prefix);
-        else setEntries((prev) => [...prev, { id: nextId.current++, input: value, lines: [[{ text: options.map((o) => o.trim().split(" ").pop()).join("  "), tone: "muted" }]] }]);
+        else
+          setEntries((prev) => [
+            ...prev,
+            {
+              id: nextId.current++,
+              input: value,
+              lines: [
+                [{ text: options.map((o) => o.trim().split(" ").pop()).join("  "), tone: "muted" }],
+              ],
+            },
+          ]);
       }
     } else if (e.key === "l" && e.ctrlKey) {
       e.preventDefault();
@@ -213,7 +254,13 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
   const word = value.match(/^\s*\S+/)?.[0] ?? "";
   const known = isCommand(word.trim());
   const typingFirstWord = !/\s/.test(value.trimStart());
-  const wordTone = !word ? "" : known ? "text-green" : typingFirstWord && isCommandPrefix(word.trim()) ? "" : "text-red";
+  const wordTone = !word
+    ? ""
+    : known
+      ? "text-green"
+      : typingFirstWord && isCommandPrefix(word.trim())
+        ? ""
+        : "text-red";
 
   return (
     <div
@@ -222,7 +269,11 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
         if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true });
       }}
     >
-      <div ref={outRef} data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain px-3 pt-2 sm:px-4">
+      <div
+        ref={outRef}
+        data-lenis-prevent
+        className="flex-1 overflow-y-auto overscroll-contain px-3 pt-2 sm:px-4"
+      >
         <div role="log" aria-live="polite" aria-label="Terminal output">
           {entries.map((entry) => (
             <div key={entry.id} className="mb-1.5">
@@ -255,7 +306,10 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
         </label>
         <div className="relative min-w-0 flex-1">
           {!overflow && (
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre"
+            >
               <span className={wordTone}>{word}</span>
               <span>{value.slice(word.length)}</span>
               <span className="text-muted opacity-60">{ghost.slice(value.length)}</span>

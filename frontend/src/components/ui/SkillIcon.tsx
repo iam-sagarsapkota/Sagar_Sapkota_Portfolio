@@ -22,7 +22,15 @@ function useSkillIcon(slug: string): SkillIconDef | null {
   return icon;
 }
 
-export function SkillIcon({ slug, name, size = 28 }: { slug: string; name: string; size?: number }) {
+export function SkillIcon({
+  slug,
+  name,
+  size = 28,
+}: {
+  slug: string;
+  name: string;
+  size?: number;
+}) {
   const icon = useSkillIcon(slug);
   const Icon = icon?.Icon ?? FaCode;
   return (

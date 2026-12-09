@@ -15,7 +15,14 @@ const WORKSPACES = [
 ];
 const IDS = WORKSPACES.map((w) => w.id);
 
-const clockFmt = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+const clockFmt = new Intl.DateTimeFormat("en", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
 
 function Clock() {
   const [now, setNow] = useState(() => new Date());
@@ -40,7 +47,9 @@ function TlsBadge() {
     >
       {secure ? <FaLock aria-hidden /> : <FaLockOpen aria-hidden />}
       <span>{secure ? "tls" : "http"}</span>
-      <span className="sr-only">{secure ? ": connection is encrypted" : ": connection is not encrypted"}</span>
+      <span className="sr-only">
+        {secure ? ": connection is encrypted" : ": connection is not encrypted"}
+      </span>
     </span>
   );
 }
@@ -54,12 +63,19 @@ export function Nav({ name }: { name: string }) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bar font-mono text-xs">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-10 btn btn-primary">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-10 btn btn-primary"
+      >
         Skip to content
       </a>
       <nav aria-label="Main" className="flex h-9 items-stretch justify-between gap-2 pr-1">
         <div className="flex min-w-0 items-stretch">
-          <Link to="/" className="flex items-center bg-primary px-3 font-bold text-on-primary" title={`${name}, home`}>
+          <Link
+            to="/"
+            className="flex items-center bg-primary px-3 font-bold text-on-primary"
+            title={`${name}, home`}
+          >
             {user}
             <span className="hidden lg:inline">@{host}</span>
             <span className="sr-only"> (home)</span>

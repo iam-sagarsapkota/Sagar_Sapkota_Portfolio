@@ -68,6 +68,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run format:check
       - run: npm test
       - run: npm audit --audit-level=high
       - run: npm run build
@@ -141,6 +142,13 @@ jobs:
             --add-host backend:127.0.0.1 "$IMAGE"
           for _ in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
           curl -fsS -o /dev/null -w "GET / -> %{http_code}\n" http://127.0.0.1:8080/
+          # App routes are 200; unknown paths get the app's 404 page with a real 404 status.
+          for p in /projects/x /blog /blog/x /dashboard/login /favicon.ico; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$p")" = 200 || { echo "expected 200 for $p"; exit 1; }
+          done
+          for p in /nope /.env /projects/x/y; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$p")" = 404 || { echo "expected 404 for $p"; exit 1; }
+          done
           docker rm -f web
       - name: Push to GHCR (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

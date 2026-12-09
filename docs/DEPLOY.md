@@ -102,6 +102,21 @@ on the server (it replaces the database): copy `~/portfolio-backup-identity.txt`
 temporarily, run `./scripts/restore_db.sh <object-name> ~/portfolio-backup-identity.txt`, and
 delete the identity file from the server afterwards (spec §9.7).
 
+## 5a. Rolling back
+
+Every deploy keeps the previous settings in `/srv/portfolio/.env.prev`. To go back to the last version:
+
+```bash
+cd /srv/portfolio
+cp .env .env.bad && cp .env.prev .env
+docker compose -f compose.prod.yml pull -q backend nginx && docker compose -f compose.prod.yml up -d
+docker compose -f compose.prod.yml ps        # backend and db should be "healthy"
+```
+
+Images are tagged by commit, so any earlier commit on `main` can be deployed the same way: set
+`TAG=<full commit sha>` in `.env`. A rollback does not undo database migrations: if the bad release
+changed the schema, restore the backup taken before it (section 5).
+
 ## 6. Deploys from GitHub (optional)
 
 The `deploy` job in `.github/workflows/ci.yml` is manual and needs your approval

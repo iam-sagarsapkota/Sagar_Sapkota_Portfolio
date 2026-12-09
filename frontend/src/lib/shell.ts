@@ -68,12 +68,53 @@ const COMMANDS: [name: string, args: string, help: string, group: Group][] = [
   ["history", "", "your commands", "system"],
   ["clear", "", "clear (Ctrl+L)", "system"],
 ];
-const EXTRA = ["help", "whoami", "pwd", "date", "echo", "uname", "sudo", "exit", "git", "socials", "cv", "hint", "submit", "ssh", "headers", "whois", "id"];
+const EXTRA = [
+  "help",
+  "whoami",
+  "pwd",
+  "date",
+  "echo",
+  "uname",
+  "sudo",
+  "exit",
+  "git",
+  "socials",
+  "cv",
+  "hint",
+  "submit",
+  "ssh",
+  "headers",
+  "whois",
+  "id",
+];
 export const COMMAND_NAMES = [...new Set([...COMMANDS.map((c) => c[0]), ...EXTRA])].sort();
-const ALIASES = new Set(["?", "man", "fastfetch", "ll", "dir", "less", "more", "cls", "logout", "vim", "vi", "nano", "emacs", "rm", "passwd", "hydra", "john", "sqlmap", "msfconsole", "hashcat", "audit"]);
+const ALIASES = new Set([
+  "?",
+  "man",
+  "fastfetch",
+  "ll",
+  "dir",
+  "less",
+  "more",
+  "cls",
+  "logout",
+  "vim",
+  "vi",
+  "nano",
+  "emacs",
+  "rm",
+  "passwd",
+  "hydra",
+  "john",
+  "sqlmap",
+  "msfconsole",
+  "hashcat",
+  "audit",
+]);
 export const isCommand = (name: string) => COMMAND_NAMES.includes(name) || ALIASES.has(name);
 /** True while a half-typed word could still become a command. */
-export const isCommandPrefix = (word: string) => [...COMMAND_NAMES, ...ALIASES].some((c) => c.startsWith(word));
+export const isCommandPrefix = (word: string) =>
+  [...COMMAND_NAMES, ...ALIASES].some((c) => c.startsWith(word));
 
 const SECTIONS: Record<string, string> = {
   "~": "top",
@@ -89,7 +130,8 @@ const DIRS = ["skills/", "experience/", "projects/"];
 // ── tiny helpers ─────────────────────────────────────────────────
 const t = (text: string, tone?: Tone, extra: Partial<Seg> = {}): Seg => ({ text, tone, ...extra });
 const cmd = (c: string, label = c): Seg => ({ text: label, run: c });
-const line = (...segs: (Seg | string)[]): Seg[] => segs.map((s) => (typeof s === "string" ? { text: s } : s));
+const line = (...segs: (Seg | string)[]): Seg[] =>
+  segs.map((s) => (typeof s === "string" ? { text: s } : s));
 const blank: Seg[] = [];
 const err = (text: string, ...more: Seg[]): Result => ({ lines: [line(t(text, "red"), ...more)] });
 const slug = (s: string) => s.toLowerCase().trim().replace(/\s+/g, "-");
@@ -104,7 +146,10 @@ export function safeLink(url: string): string | undefined {
 }
 
 export function userName(profile: Profile) {
-  return (profile.full_name.split(" ")[0] || "guest").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "guest";
+  return (
+    (profile.full_name.split(" ")[0] || "guest").toLowerCase().replace(/[^a-z0-9_-]/g, "") ||
+    "guest"
+  );
 }
 
 export function rot13(s: string) {
@@ -118,7 +163,9 @@ export function b64encode(s: string) {
 }
 export function b64decode(s: string) {
   const bin = atob(s.trim());
-  return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  return new TextDecoder("utf-8", { fatal: true }).decode(
+    Uint8Array.from(bin, (c) => c.charCodeAt(0)),
+  );
 }
 
 // The CTF flag lives in client code on purpose: the lesson is in the flag.
@@ -128,7 +175,13 @@ const FLAG_FILE = b64encode(rot13(FLAG));
 function meter(value: number, cells = 10): Seg[] {
   const v = Math.max(0, Math.min(100, value));
   const filled = Math.round((v / 100) * cells);
-  return [t("["), t("|".repeat(filled), "green"), t(" ".repeat(cells - filled)), t("] "), t(`${v}%`.padStart(4), "muted")];
+  return [
+    t("["),
+    t("|".repeat(filled), "green"),
+    t(" ".repeat(cells - filled)),
+    t("] "),
+    t(`${v}%`.padStart(4), "muted"),
+  ];
 }
 
 const files = (d: ShellData, all = false) => [
@@ -145,7 +198,9 @@ const files = (d: ShellData, all = false) => [
 function help(): Result {
   const col = (g: Group) => [
     line(t(g, "primary", { bold: true })),
-    ...COMMANDS.filter((c) => c[3] === g).map(([n, a, h]) => line(cmd(n), t(` ${a}`.padEnd(20 - n.length), "muted"), t(h, "muted"))),
+    ...COMMANDS.filter((c) => c[3] === g).map(([n, a, h]) =>
+      line(cmd(n), t(` ${a}`.padEnd(20 - n.length), "muted"), t(h, "muted")),
+    ),
   ];
   return {
     lines: [
@@ -159,7 +214,15 @@ export function neofetch(d: ShellData): Result {
   const p = d.profile;
   const user = userName(p);
   const skillCount = d.skills.reduce((n, c) => n + c.skills.length, 0);
-  const art = ["    .--.    ", "   |o_o |   ", "   |:_/ |   ", "  //   \\ \\  ", " (|     | ) ", "/'\\_   _/`\\ ", "\\___)=(___/ "];
+  const art = [
+    "    .--.    ",
+    "   |o_o |   ",
+    "   |:_/ |   ",
+    "  //   \\ \\  ",
+    " (|     | ) ",
+    "/'\\_   _/`\\ ",
+    "\\___)=(___/ ",
+  ];
   const kv = (k: string, v: Seg | string) => line(t(k.padEnd(8), "accent"), v);
   const info: Seg[][] = [
     line(t(`${user}@${d.host}`, "primary", { bold: true })),
@@ -169,11 +232,14 @@ export function neofetch(d: ShellData): Result {
     kv("status", p.available_for_work ? t("open to work", "green") : t("not taking work", "muted")),
     kv("pkgs", `${skillCount} skills · ${d.projects.length} projects`),
     kv("shell", "psh 2.0"),
-    (["red", "orange", "primary", "green", "accent", "blue", "purple"] as Tone[]).map((tone) => t("██", tone)),
+    (["red", "orange", "primary", "green", "accent", "blue", "purple"] as Tone[]).map((tone) =>
+      t("██", tone),
+    ),
   ];
   const rows = Math.max(art.length, info.length);
   const lines: Seg[][] = [];
-  for (let i = 0; i < rows; i++) lines.push([t(art[i] ?? " ".repeat(12), "primary"), t(" "), ...(info[i] ?? [])]);
+  for (let i = 0; i < rows; i++)
+    lines.push([t(art[i] ?? " ".repeat(12), "primary"), t(" "), ...(info[i] ?? [])]);
   return { lines };
 }
 
@@ -181,9 +247,19 @@ function about(d: ShellData): Result {
   const p = d.profile;
   return {
     lines: [
-      line(t(`# ${p.full_name}`, "primary", { bold: true }), ...(p.headline ? [t(`  ${p.headline}`, "accent")] : [])),
+      line(
+        t(`# ${p.full_name}`, "primary", { bold: true }),
+        ...(p.headline ? [t(`  ${p.headline}`, "accent")] : []),
+      ),
       line(p.short_bio || t("No bio yet.", "muted")),
-      line(t("more: ", "muted"), cmd("skills"), t(" · ", "muted"), cmd("experience"), t(" · ", "muted"), cmd("projects")),
+      line(
+        t("more: ", "muted"),
+        cmd("skills"),
+        t(" · ", "muted"),
+        cmd("experience"),
+        t(" · ", "muted"),
+        cmd("projects"),
+      ),
     ],
   };
 }
@@ -193,7 +269,13 @@ function skills(d: ShellData, arg: string): Result {
   if (!cats.length) return { lines: [line(t("No skills listed yet.", "muted"))] };
   const pick = arg ? cats.filter((c) => slug(c.name) === slug(arg)) : cats;
   if (!pick.length) {
-    return err(`skills: no category '${arg}'. Try: `, ...cats.flatMap((c, i) => [...(i ? [t(", ")] : []), cmd(`skills ${slug(c.name)}`, slug(c.name))]));
+    return err(
+      `skills: no category '${arg}'. Try: `,
+      ...cats.flatMap((c, i) => [
+        ...(i ? [t(", ")] : []),
+        cmd(`skills ${slug(c.name)}`, slug(c.name)),
+      ]),
+    );
   }
   const width = Math.max(...pick.flatMap((c) => c.skills.map((s) => s.name.length))) + 1;
   const block = (c: SkillCategory) => [
@@ -208,8 +290,17 @@ function experience(d: ShellData): Result {
   const out: Seg[][] = [];
   d.experience.forEach((j, i) => {
     const head = i === 0 && !j.end_date;
-    out.push(line(t("* ", head ? "primary" : "accent"), t(dateRange(j.start_date, j.end_date), "orange"), ...(head ? [t(" (HEAD)", "green")] : []), t(` ${j.role}`, undefined, { bold: true }), t(` @ ${j.company}`, "muted")));
-    for (const a of j.achievements.slice(0, 2)) out.push(line(t("|   ", "muted"), t("+ ", "green"), a));
+    out.push(
+      line(
+        t("* ", head ? "primary" : "accent"),
+        t(dateRange(j.start_date, j.end_date), "orange"),
+        ...(head ? [t(" (HEAD)", "green")] : []),
+        t(` ${j.role}`, undefined, { bold: true }),
+        t(` @ ${j.company}`, "muted"),
+      ),
+    );
+    for (const a of j.achievements.slice(0, 2))
+      out.push(line(t("|   ", "muted"), t("+ ", "green"), a));
   });
   return { lines: out };
 }
@@ -220,7 +311,12 @@ function projects(d: ShellData): Result {
   return {
     lines: [
       ...d.projects.map((p) =>
-        line(cmd(`open ${p.slug}`, p.slug), t(" ".repeat(width - p.slug.length)), p.title, ...(p.status === "in_progress" ? [t(" [wip]", "orange")] : [])),
+        line(
+          cmd(`open ${p.slug}`, p.slug),
+          t(" ".repeat(width - p.slug.length)),
+          p.title,
+          ...(p.status === "in_progress" ? [t(" [wip]", "orange")] : []),
+        ),
       ),
       line(t("click a name, or: ", "muted"), t("open <project>", "accent")),
     ],
@@ -234,8 +330,13 @@ function project(d: ShellData, slugArg: string): Result | null {
   const repo = safeLink(p.repo_url);
   return {
     lines: [
-      line(t(p.title, "primary", { bold: true }), ...(p.summary ? [t(`  ${p.summary}`, "muted")] : [])),
-      ...(p.tech_stack.length ? [line(t("stack ", "accent"), p.tech_stack.map((s) => s.name).join(", "))] : []),
+      line(
+        t(p.title, "primary", { bold: true }),
+        ...(p.summary ? [t(`  ${p.summary}`, "muted")] : []),
+      ),
+      ...(p.tech_stack.length
+        ? [line(t("stack ", "accent"), p.tech_stack.map((s) => s.name).join(", "))]
+        : []),
       ...(live ? [line(t("live  ", "accent"), t(live, "blue", { href: live }))] : []),
       ...(repo ? [line(t("repo  ", "accent"), t(repo, "blue", { href: repo }))] : []),
       line(t("page  ", "accent"), cmd(`open ${p.slug}`, `/projects/${p.slug}`)),
@@ -246,10 +347,22 @@ function project(d: ShellData, slugArg: string): Result | null {
 function contact(d: ShellData): Result {
   const p = d.profile;
   const out: Seg[][] = [];
-  if (p.public_email) out.push(line(t("email   ", "accent"), t(p.public_email, "blue", { href: `mailto:${p.public_email}` })));
+  if (p.public_email)
+    out.push(
+      line(
+        t("email   ", "accent"),
+        t(p.public_email, "blue", { href: `mailto:${p.public_email}` }),
+      ),
+    );
   for (const s of d.socials) {
     const href = safeLink(s.url);
-    if (href) out.push(line(t(s.platform.toLowerCase().padEnd(8), "accent"), t(href.replace(/^mailto:/, ""), "blue", { href })));
+    if (href)
+      out.push(
+        line(
+          t(s.platform.toLowerCase().padEnd(8), "accent"),
+          t(href.replace(/^mailto:/, ""), "blue", { href }),
+        ),
+      );
   }
   out.push(line(t("or use the form: ", "muted"), cmd("cd contact")));
   return { lines: out };
@@ -288,7 +401,13 @@ function curl(arg: string): Result {
     lines: [],
     task: async () => {
       const { res } = await timedFetch("/", { method: "HEAD" });
-      const out: Seg[][] = [line(t(`HTTP ${res.status} ${res.statusText || "OK"}`, res.ok ? "green" : "red", { bold: true }))];
+      const out: Seg[][] = [
+        line(
+          t(`HTTP ${res.status} ${res.statusText || "OK"}`, res.ok ? "green" : "red", {
+            bold: true,
+          }),
+        ),
+      ];
       let score = 0;
       for (const [h, why] of SEC_HEADERS) {
         const v = res.headers.get(h);
@@ -301,20 +420,39 @@ function curl(arg: string): Result {
           ),
         );
       }
-      const grade = score >= 7 ? "A+" : score >= 6 ? "A" : score >= 4 ? "B" : score >= 2 ? "D" : "F";
-      out.push(line(t("score ", "accent"), t(`${score}/${SEC_HEADERS.length}  grade ${grade}`, score >= 6 ? "green" : "orange", { bold: true })));
-      if (score < 6 && location.hostname === "localhost") out.push(line(t("(dev server: the production nginx adds these headers)", "muted")));
+      const grade =
+        score >= 7 ? "A+" : score >= 6 ? "A" : score >= 4 ? "B" : score >= 2 ? "D" : "F";
+      out.push(
+        line(
+          t("score ", "accent"),
+          t(`${score}/${SEC_HEADERS.length}  grade ${grade}`, score >= 6 ? "green" : "orange", {
+            bold: true,
+          }),
+        ),
+      );
+      if (score < 6 && location.hostname === "localhost")
+        out.push(line(t("(dev server: the production nginx adds these headers)", "muted")));
       return out;
     },
   };
 }
 
 function nmap(d: ShellData, arg: string): Result {
-  if (arg && !["localhost", "127.0.0.1", d.host, "-sV", "-A"].some((a) => arg.split(/\s+/).includes(a))) {
+  if (
+    arg &&
+    !["localhost", "127.0.0.1", d.host, "-sV", "-A"].some((a) => arg.split(/\s+/).includes(a))
+  ) {
     return err(`nmap: I only scan ${d.host}. Scanning hosts without permission is illegal.`);
   }
   return {
-    lines: [line(t(`Starting Nmap 7.95 at ${new Date().toISOString().slice(0, 16).replace("T", " ")}`, "muted"))],
+    lines: [
+      line(
+        t(
+          `Starting Nmap 7.95 at ${new Date().toISOString().slice(0, 16).replace("T", " ")}`,
+          "muted",
+        ),
+      ),
+    ],
     task: async () => {
       const { res, time } = await timedFetch("/health/");
       const https = location.protocol === "https:";
@@ -324,7 +462,12 @@ function nmap(d: ShellData, arg: string): Result {
         line(t("Not shown: 998 filtered tcp ports (no-response)", "muted")),
         line(t("PORT     STATE     SERVICE  INFO", "accent", { bold: true })),
         line("80/tcp   ", t("open      ", "green"), "http     ", t("301 → https", "muted")),
-        line("443/tcp  ", t("open      ", "green"), "https    ", t(https ? "TLS 1.2+, HSTS" : "dev: plain http", "muted")),
+        line(
+          "443/tcp  ",
+          t("open      ", "green"),
+          "https    ",
+          t(https ? "TLS 1.2+, HSTS" : "dev: plain http", "muted"),
+        ),
         line(t("22/tcp   filtered  ssh      origin not reachable", "muted")),
         line(t("Nmap done: 1 host up. Next: ", "muted"), cmd("curl -I")),
       ];
@@ -341,10 +484,22 @@ function ping(d: ShellData): Result {
       for (let seq = 1; seq <= 4; seq++) {
         const { res, time } = await timedFetch("/health/");
         times.push(time);
-        out.push(line(`reply from ${d.host}: seq=${seq} status=${res.status} time=`, t(ms(time), time < 100 ? "green" : "orange")));
+        out.push(
+          line(
+            `reply from ${d.host}: seq=${seq} status=${res.status} time=`,
+            t(ms(time), time < 100 ? "green" : "orange"),
+          ),
+        );
       }
       const avg = times.reduce((a, b) => a + b, 0) / times.length;
-      out.push(line(t(`4 sent, 4 received, 0% loss · min/avg/max ${ms(Math.min(...times))}/${ms(avg)}/${ms(Math.max(...times))}`, "muted")));
+      out.push(
+        line(
+          t(
+            `4 sent, 4 received, 0% loss · min/avg/max ${ms(Math.min(...times))}/${ms(avg)}/${ms(Math.max(...times))}`,
+            "muted",
+          ),
+        ),
+      );
       return out;
     },
   };
@@ -370,7 +525,10 @@ function security(): Result {
 function ctf(): Result {
   return {
     lines: [
-      line(t("[ CTF ] ", "red", { bold: true }), t("A flag is hidden in this shell.", undefined, { bold: true })),
+      line(
+        t("[ CTF ] ", "red", { bold: true }),
+        t("A flag is hidden in this shell.", undefined, { bold: true }),
+      ),
       line(t("format: flag{...}   submit with: ", "muted"), t("submit flag{...}", "accent")),
       line(t("stuck? ", "muted"), cmd("hint"), t(" (asks again for the next hint)", "muted")),
     ],
@@ -392,20 +550,38 @@ async function sha256(text: string) {
 
 function ls(d: ShellData, arg: string): Result {
   const all = /(^|\s)-\w*a/.test(arg);
-  const dir = arg.replace(/(^|\s)-\w+/g, "").trim().replace(/^~\/?/, "").replace(/\/$/, "");
+  const dir = arg
+    .replace(/(^|\s)-\w+/g, "")
+    .trim()
+    .replace(/^~\/?/, "")
+    .replace(/\/$/, "");
   if (!dir || dir === ".") {
     return {
       lines: [
         files(d, all).map((f, i) => {
           const isDir = f.endsWith("/");
           const seg = isDir ? cmd(`ls ${f.slice(0, -1)}`, f) : cmd(`cat ${f}`, f);
-          return { ...seg, text: (i ? "  " : "") + seg.text, tone: isDir ? "blue" : f.startsWith(".") ? "red" : undefined };
+          return {
+            ...seg,
+            text: (i ? "  " : "") + seg.text,
+            tone: isDir ? "blue" : f.startsWith(".") ? "red" : undefined,
+          };
         }),
       ],
     };
   }
   if (dir === "projects" || dir === "work") return projects(d);
-  if (dir === "skills") return { lines: [d.skills.filter((c) => c.skills.length).map((c, i) => ({ ...cmd(`skills ${slug(c.name)}`, `${i ? "  " : ""}${slug(c.name)}/`), tone: "blue" as Tone }))] };
+  if (dir === "skills")
+    return {
+      lines: [
+        d.skills
+          .filter((c) => c.skills.length)
+          .map((c, i) => ({
+            ...cmd(`skills ${slug(c.name)}`, `${i ? "  " : ""}${slug(c.name)}/`),
+            tone: "blue" as Tone,
+          })),
+      ],
+    };
   if (dir === "experience") return experience(d);
   return err(`ls: cannot access '${dir}': No such file or directory`);
 }
@@ -430,7 +606,10 @@ function cd(arg: string): Result {
   const key = arg.replace(/^~\/?/, "").replace(/\/$/, "") || "~";
   const id = SECTIONS[key];
   if (!id) return err(`cd: no such file or directory: ${arg}`);
-  return { lines: [line(t(`→ ${key === "~" ? "top of page" : `~/${key}`}`, "muted"))], effect: { kind: "scroll", id } };
+  return {
+    lines: [line(t(`→ ${key === "~" ? "top of page" : `~/${key}`}`, "muted"))],
+    effect: { kind: "scroll", id },
+  };
 }
 
 // ── entry points ─────────────────────────────────────────────────
@@ -453,22 +632,38 @@ export function run(raw: string, d: ShellData, state: { hint: number } = { hint:
     case "whois":
       return about(d);
     case "whoami":
-      return { lines: [line(t("guest", "green", { bold: true }), t(` (you are browsing ${userName(d.profile)}'s machine)`, "muted"))] };
+      return {
+        lines: [
+          line(
+            t("guest", "green", { bold: true }),
+            t(` (you are browsing ${userName(d.profile)}'s machine)`, "muted"),
+          ),
+        ],
+      };
     case "id":
-      return { lines: [line("uid=1000(guest) gid=1000(guest) groups=1000(guest),27(", t("not-sudo", "red"), ")")] };
+      return {
+        lines: [
+          line("uid=1000(guest) gid=1000(guest) groups=1000(guest),27(", t("not-sudo", "red"), ")"),
+        ],
+      };
     case "skills":
       return skills(d, arg);
     case "experience":
       return experience(d);
     case "git":
-      return arg.startsWith("log") ? experience(d) : err(`git: '${arg}' is not available here. Try `, cmd("git log"));
+      return arg.startsWith("log")
+        ? experience(d)
+        : err(`git: '${arg}' is not available here. Try `, cmd("git log"));
     case "projects":
       return projects(d);
     case "open": {
       if (!arg) return projects(d);
       const p = d.projects.find((x) => x.slug === arg);
       if (!p) return err(`open: no project '${arg}'. Try `, cmd("projects"));
-      return { lines: [line(t(`→ opening /projects/${p.slug}`, "muted"))], effect: { kind: "navigate", to: `/projects/${p.slug}` } };
+      return {
+        lines: [line(t(`→ opening /projects/${p.slug}`, "muted"))],
+        effect: { kind: "navigate", to: `/projects/${p.slug}` },
+      };
     }
     case "contact":
     case "socials":
@@ -494,12 +689,22 @@ export function run(raw: string, d: ShellData, state: { hint: number } = { hint:
     case "submit":
       if (!arg) return err("submit: usage: submit flag{...}");
       return arg === FLAG
-        ? { lines: [line(t("✓ Correct! ", "green", { bold: true }), "Lesson: anything shipped to the browser can be read. Never trust the client.")] }
+        ? {
+            lines: [
+              line(
+                t("✓ Correct! ", "green", { bold: true }),
+                "Lesson: anything shipped to the browser can be read. Never trust the client.",
+              ),
+            ],
+          }
         : err("✗ Not the flag. Try ", cmd("hint"));
     case "sha256sum":
     case "hash":
       if (!arg) return err("sha256sum: usage: sha256sum <text>");
-      return { lines: [], task: async () => [line(t(await sha256(arg), "green"), t("  -", "muted"))] };
+      return {
+        lines: [],
+        task: async () => [line(t(await sha256(arg), "green"), t("  -", "muted"))],
+      };
     case "base64": {
       const decode = /^(-d|--decode)\b/.test(arg);
       const text = decode ? arg.replace(/^(-d|--decode)\s*/, "") : arg;
@@ -529,13 +734,23 @@ export function run(raw: string, d: ShellData, state: { hint: number } = { hint:
     case "echo":
       return { lines: [line(arg)] };
     case "uname":
-      return { lines: [line(arg.includes("a") ? `Linux ${d.host} psh-2.0 x86_64/aarch64 GNU/Linux` : "Linux")] };
+      return {
+        lines: [
+          line(arg.includes("a") ? `Linux ${d.host} psh-2.0 x86_64/aarch64 GNU/Linux` : "Linux"),
+        ],
+      };
     case "theme": {
-      if (arg && arg !== "dark" && arg !== "light") return err("theme: use 'theme dark' or 'theme light'");
-      return { lines: [line(t(`→ theme ${arg || "switched"}`, "muted"))], effect: { kind: "theme", theme: (arg || "toggle") as "dark" | "light" | "toggle" } };
+      if (arg && arg !== "dark" && arg !== "light")
+        return err("theme: use 'theme dark' or 'theme light'");
+      return {
+        lines: [line(t(`→ theme ${arg || "switched"}`, "muted"))],
+        effect: { kind: "theme", theme: (arg || "toggle") as "dark" | "light" | "toggle" },
+      };
     }
     case "history":
-      return { lines: d.history.map((h, i) => line(t(String(i + 1).padStart(3) + "  ", "muted"), cmd(h))) };
+      return {
+        lines: d.history.map((h, i) => line(t(String(i + 1).padStart(3) + "  ", "muted"), cmd(h))),
+      };
     case "clear":
     case "cls":
       return { lines: [], effect: { kind: "clear" } };
@@ -552,15 +767,30 @@ export function run(raw: string, d: ShellData, state: { hint: number } = { hint:
     case "hashcat":
     case "sqlmap":
     case "msfconsole":
-      return { lines: [line(t(`${name}: `, "red"), "only attack what you have written permission to test. Here, that's ", cmd("ctf"), ".")] };
+      return {
+        lines: [
+          line(
+            t(`${name}: `, "red"),
+            "only attack what you have written permission to test. Here, that's ",
+            cmd("ctf"),
+            ".",
+          ),
+        ],
+      };
     case "exit":
     case "logout":
-      return { lines: [line(t("Leaving so soon? Try ", "muted"), cmd("contact"), t(" first.", "muted"))] };
+      return {
+        lines: [line(t("Leaving so soon? Try ", "muted"), cmd("contact"), t(" first.", "muted"))],
+      };
     case "vim":
     case "vi":
     case "nano":
     case "emacs":
-      return { lines: [line(t(`${name}: read-only. Everything here is edited from the dashboard.`, "muted"))] };
+      return {
+        lines: [
+          line(t(`${name}: read-only. Everything here is edited from the dashboard.`, "muted")),
+        ],
+      };
     default:
       return err(`psh: command not found: ${name}. Type `, cmd("help"));
   }
@@ -570,14 +800,20 @@ export function run(raw: string, d: ShellData, state: { hint: number } = { hint:
 export function complete(raw: string, d: ShellData): string[] {
   const input = raw.replace(/^\s+/, "");
   const parts = input.split(/\s+/);
-  if (parts.length <= 1) return COMMAND_NAMES.filter((c) => c.startsWith(parts[0] ?? "")).map((c) => c + " ");
+  if (parts.length <= 1)
+    return COMMAND_NAMES.filter((c) => c.startsWith(parts[0] ?? "")).map((c) => c + " ");
   const [name, ...rest] = parts;
   const partial = rest.join(" ");
   let options: string[] = [];
   if (name === "open") options = d.projects.map((p) => p.slug);
-  else if (name === "skills") options = d.skills.filter((c) => c.skills.length).map((c) => slug(c.name));
+  else if (name === "skills")
+    options = d.skills.filter((c) => c.skills.length).map((c) => slug(c.name));
   else if (name === "cd") options = Object.keys(SECTIONS).filter((k) => k !== "work");
-  else if (name === "cat") options = [...files(d, true).filter((f) => !f.endsWith("/")), ...d.projects.map((p) => `projects/${p.slug}`)];
+  else if (name === "cat")
+    options = [
+      ...files(d, true).filter((f) => !f.endsWith("/")),
+      ...d.projects.map((p) => `projects/${p.slug}`),
+    ];
   else if (name === "ls") options = [...DIRS, "-a"];
   else if (name === "theme") options = ["dark", "light"];
   else if (name === "curl") options = ["-I"];
@@ -591,7 +827,9 @@ export function suggest(raw: string, d: ShellData): string {
   const fromHistory = [...d.history].reverse().find((h) => h.startsWith(raw) && h !== raw);
   if (fromHistory) return fromHistory;
   const options = complete(raw, d);
-  return options.length === 1 && options[0]!.trimEnd() !== raw.trimEnd() ? options[0]!.trimEnd() : "";
+  return options.length === 1 && options[0]!.trimEnd() !== raw.trimEnd()
+    ? options[0]!.trimEnd()
+    : "";
 }
 
 /** Longest common prefix, for completing as far as the candidates agree. */

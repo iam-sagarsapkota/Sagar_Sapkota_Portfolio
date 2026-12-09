@@ -5,7 +5,13 @@ import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 const GLYPHS = "abcdefghijklmnopqrstuvwxyz<>/{}[]=+*#";
 
 /** Cycles through phrases, resolving each one out of scrambled glyphs. */
-export function ScrambleText({ phrases, interval = 3200 }: { phrases: string[]; interval?: number }) {
+export function ScrambleText({
+  phrases,
+  interval = 3200,
+}: {
+  phrases: string[];
+  interval?: number;
+}) {
   const reduced = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const [text, setText] = useState(phrases[0] ?? "");

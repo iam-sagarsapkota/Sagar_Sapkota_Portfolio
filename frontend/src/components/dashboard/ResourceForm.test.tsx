@@ -40,17 +40,15 @@ describe("ResourceForm", () => {
 
   it("shows server field errors", async () => {
     setup(
-      vi
-        .fn()
-        .mockRejectedValue(
-          new ApiError(400, {
-            error: {
-              code: "invalid",
-              message: "Invalid input.",
-              fields: { public_email: ["Enter a valid email address."] },
-            },
-          }),
-        ),
+      vi.fn().mockRejectedValue(
+        new ApiError(400, {
+          error: {
+            code: "invalid",
+            message: "Invalid input.",
+            fields: { public_email: ["Enter a valid email address."] },
+          },
+        }),
+      ),
     );
     await userEvent.type(screen.getByLabelText("Public email"), "x");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));

@@ -1,7 +1,7 @@
-import { animate, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import type { Profile } from "../../api/types";
+import { useInView } from "../../hooks/useInView";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { SafeHtml } from "../ui/SafeHtml";
 import { Window } from "../wm/Window";
@@ -14,14 +14,29 @@ function CountUp({ value }: { value: number }) {
 
   useEffect(() => {
     if (!inView || reduced) return;
-    const controls = animate(0, value, { duration: 1.2, ease: "easeOut", onUpdate: (v) => setShown(Math.round(v)) });
-    return () => controls.stop();
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1200);
+      setShown(Math.round(value * (1 - (1 - t) ** 3))); // ease-out cubic
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [inView, value, reduced]);
 
   return <span ref={ref}>{reduced ? value : shown}</span>;
 }
 
-export function About({ profile, projectCount, techCount }: { profile: Profile; projectCount: number; techCount: number }) {
+export function About({
+  profile,
+  projectCount,
+  techCount,
+}: {
+  profile: Profile;
+  projectCount: number;
+  techCount: number;
+}) {
   const stats = [
     { value: profile.years_of_experience, suffix: "+", label: "years building software" },
     { value: projectCount, suffix: "", label: "projects shipped" },
@@ -43,7 +58,9 @@ export function About({ profile, projectCount, techCount }: { profile: Profile; 
           />
         ) : null}
         <div className={profile.avatar ? "" : "lg:col-span-2"}>
-          <h2 id="about-title" className="section-title">About me</h2>
+          <h2 id="about-title" className="section-title">
+            About me
+          </h2>
           {profile.long_bio ? (
             <SafeHtml html={profile.long_bio} className="mt-6 max-w-[68ch] text-lg text-muted" />
           ) : (

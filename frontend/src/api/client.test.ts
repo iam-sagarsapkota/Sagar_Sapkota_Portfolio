@@ -17,9 +17,16 @@ describe("api client", () => {
   it("sends the CSRF header on writes and parses errors", async () => {
     document.cookie = "csrftoken=tok";
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ error: { code: "invalid", message: "Invalid input.", fields: { email: ["Bad email"] } } }), { status: 400 }),
+      new Response(
+        JSON.stringify({
+          error: { code: "invalid", message: "Invalid input.", fields: { email: ["Bad email"] } },
+        }),
+        { status: 400 },
+      ),
     );
-    const err = (await api("/public/contact/", { method: "POST", body: { a: 1 } }).catch((e: unknown) => e)) as ApiError;
+    const err = (await api("/public/contact/", { method: "POST", body: { a: 1 } }).catch(
+      (e: unknown) => e,
+    )) as ApiError;
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(400);
     expect(err.fieldMessage("email")).toBe("Bad email");
@@ -38,7 +45,12 @@ describe("api client", () => {
 describe("toBody", () => {
   it("uses JSON without files and multipart with files", () => {
     expect(toBody({ a: 1 })).toEqual({ a: 1 });
-    const fd = toBody({ img: new File(["x"], "a.png"), tech: [1, 2], tags: ["a"], clear: null }) as FormData;
+    const fd = toBody({
+      img: new File(["x"], "a.png"),
+      tech: [1, 2],
+      tags: ["a"],
+      clear: null,
+    }) as FormData;
     expect(fd.getAll("tech")).toEqual(["1", "2"]);
     expect(fd.get("tags")).toBe('["a"]');
     expect(fd.get("clear")).toBe("");

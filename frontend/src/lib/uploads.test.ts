@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../api/client";
 import { MAX_UPLOAD_BYTES, sizeError } from "./uploads";
 
-const fileOf = (bytes: number) => new File([new Uint8Array(bytes)], "x.pdf", { type: "application/pdf" });
+const fileOf = (bytes: number) =>
+  new File([new Uint8Array(bytes)], "x.pdf", { type: "application/pdf" });
 
 describe("upload size", () => {
   it("accepts files up to the limit", () => {

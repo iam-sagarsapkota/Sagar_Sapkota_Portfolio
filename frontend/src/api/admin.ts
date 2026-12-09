@@ -14,7 +14,8 @@ export const login = (username: string, password: string) =>
     method: "POST",
     body: { username, password },
   });
-export const verifyOtp = (token: string) => api<Me>("/auth/2fa/verify/", { method: "POST", body: { token } });
+export const verifyOtp = (token: string) =>
+  api<Me>("/auth/2fa/verify/", { method: "POST", body: { token } });
 export const logout = () => api<{ ok: true }>("/auth/logout/", { method: "POST" });
 
 export type Row = Record<string, unknown> & { id: number };

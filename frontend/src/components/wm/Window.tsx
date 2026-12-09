@@ -1,5 +1,6 @@
-import { useInView } from "motion/react";
 import { type ReactNode, useRef } from "react";
+
+import { useInView } from "../../hooks/useInView";
 
 /**
  * A tiled window: title bar + body. Like a tiling WM, the window under the
@@ -25,9 +26,15 @@ export function Window({
   focusable?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const focused = useInView(ref, { margin: "-45% 0px -45% 0px" });
+  const focused = useInView(ref, { rootMargin: "-45% 0px -45% 0px" });
   return (
-    <section ref={ref} id={id} aria-labelledby={labelledBy} data-focused={focusable && focused} className={`win ${className}`}>
+    <section
+      ref={ref}
+      id={id}
+      aria-labelledby={labelledBy}
+      data-focused={focusable && focused}
+      className={`win ${className}`}
+    >
       <div className="win-bar" aria-hidden="true">
         <span className="truncate">{title}</span>
       </div>

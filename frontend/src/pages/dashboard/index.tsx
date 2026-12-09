@@ -24,8 +24,16 @@ export function Component() {
         <Route index element={<OverviewPage />} />
         <Route path="messages" element={<MessagesPage />} />
         <Route path="content/:resource" element={<ContentRoute />} />
-        <Route path="profile" element={<SingletonPage resource="profile" title="Profile" fields={PROFILE_FIELDS} />} />
-        <Route path="settings" element={<SingletonPage resource="site-settings" title="Site settings" fields={SITE_FIELDS} />} />
+        <Route
+          path="profile"
+          element={<SingletonPage resource="profile" title="Profile" fields={PROFILE_FIELDS} />}
+        />
+        <Route
+          path="settings"
+          element={
+            <SingletonPage resource="site-settings" title="Site settings" fields={SITE_FIELDS} />
+          }
+        />
         <Route path="security" element={<SecurityPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>

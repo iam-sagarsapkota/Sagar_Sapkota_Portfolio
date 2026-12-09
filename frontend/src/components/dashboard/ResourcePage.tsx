@@ -1,5 +1,19 @@
-import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -9,10 +23,23 @@ import { adminListQuery, deleteRow, reorderRows, type Row, saveRow } from "../..
 import { ResourceForm } from "./ResourceForm";
 import type { ResourceDef } from "./resources";
 
-function SortableRow({ row, def, onEdit, onDelete, onTogglePublish }: {
-  row: Row; def: ResourceDef; onEdit: () => void; onDelete: () => void; onTogglePublish: () => void;
+function SortableRow({
+  row,
+  def,
+  onEdit,
+  onDelete,
+  onTogglePublish,
+}: {
+  row: Row;
+  def: ResourceDef;
+  onEdit: () => void;
+  onDelete: () => void;
+  onTogglePublish: () => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: row.id, disabled: !def.orderable });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: row.id,
+    disabled: !def.orderable,
+  });
   const title = String(row[def.titleKey] || `Untitled ${def.singular}`);
   const subtitle = def.subtitleKey ? String(row[def.subtitleKey] ?? "") : "";
   return (
@@ -22,7 +49,13 @@ function SortableRow({ row, def, onEdit, onDelete, onTogglePublish }: {
       className={`glass flex min-w-0 items-center gap-3 rounded-md p-3 ${isDragging ? "z-10 shadow-lg" : ""}`}
     >
       {def.orderable && (
-        <button type="button" className="cursor-grab touch-none p-2 text-muted" aria-label={`Reorder ${title}`} {...attributes} {...listeners}>
+        <button
+          type="button"
+          className="cursor-grab touch-none p-2 text-muted"
+          aria-label={`Reorder ${title}`}
+          {...attributes}
+          {...listeners}
+        >
           <FaGripVertical aria-hidden />
         </button>
       )}
@@ -32,14 +65,29 @@ function SortableRow({ row, def, onEdit, onDelete, onTogglePublish }: {
       </div>
       {def.publishable && (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-[var(--c-accent)]" checked={Boolean(row.is_published)} onChange={onTogglePublish} />
+          <input
+            type="checkbox"
+            className="size-4 accent-[var(--c-accent)]"
+            checked={Boolean(row.is_published)}
+            onChange={onTogglePublish}
+          />
           Published
         </label>
       )}
-      <button type="button" onClick={onEdit} className="p-2 hover:text-primary" aria-label={`Edit ${title}`}>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="p-2 hover:text-primary"
+        aria-label={`Edit ${title}`}
+      >
         <FaPen aria-hidden />
       </button>
-      <button type="button" onClick={onDelete} className="p-2 hover:text-[#ff6b8b]" aria-label={`Delete ${title}`}>
+      <button
+        type="button"
+        onClick={onDelete}
+        className="p-2 hover:text-[#ff6b8b]"
+        aria-label={`Delete ${title}`}
+      >
         <FaTrash aria-hidden />
       </button>
     </li>
@@ -52,7 +100,10 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
   // Optimistic order while a drag-and-drop save is in flight.
   const [localOrder, setLocalOrder] = useState<number[] | null>(null);
   const [editing, setEditing] = useState<Row | "new" | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   const rows = useMemo(() => {
     const list = data ?? [];
@@ -69,19 +120,42 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
       setLocalOrder(null);
     },
   });
-  const toggle = useMutation({ mutationFn: (r: Row) => saveRow(def.key, { is_published: !r.is_published }, r.id), onSettled: invalidate });
-  const remove = useMutation({ mutationFn: (id: number) => deleteRow(def.key, id), onSettled: invalidate });
+  const toggle = useMutation({
+    mutationFn: (r: Row) => saveRow(def.key, { is_published: !r.is_published }, r.id),
+    onSettled: invalidate,
+  });
+  const remove = useMutation({
+    mutationFn: (id: number) => deleteRow(def.key, id),
+    onSettled: invalidate,
+  });
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
-    const next = arrayMove(rows, rows.findIndex((r) => r.id === active.id), rows.findIndex((r) => r.id === over.id));
+    const next = arrayMove(
+      rows,
+      rows.findIndex((r) => r.id === active.id),
+      rows.findIndex((r) => r.id === over.id),
+    );
     setLocalOrder(next.map((r) => r.id));
     reorder.mutate(next.map((r) => r.id));
   };
 
   if (editing) {
     const isNew = editing === "new";
-    const initial = isNew ? Object.fromEntries(def.fields.map((f) => [f.name, f.type === "m2m" || f.type === "list" ? [] : f.type === "boolean" ? false : f.type === "select" ? f.options?.[0]?.value : ""])) : editing;
+    const initial = isNew
+      ? Object.fromEntries(
+          def.fields.map((f) => [
+            f.name,
+            f.type === "m2m" || f.type === "list"
+              ? []
+              : f.type === "boolean"
+                ? false
+                : f.type === "select"
+                  ? f.options?.[0]?.value
+                  : "",
+          ]),
+        )
+      : editing;
     return (
       <section aria-labelledby="edit-title" className="max-w-3xl">
         <h1 id="edit-title" className="font-display text-3xl font-bold">
@@ -108,17 +182,27 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
   return (
     <section aria-labelledby="list-title">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 id="list-title" className="font-display text-3xl font-bold">{def.title}</h1>
+        <h1 id="list-title" className="font-display text-3xl font-bold">
+          {def.title}
+        </h1>
         <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
           <FaPlus aria-hidden /> New {def.singular}
         </button>
       </div>
-      {def.orderable && rows.length > 1 && <p className="mt-2 text-sm text-muted">Drag the handle (or focus it and use the arrow keys) to change the order on the site.</p>}
-      {isError && <p className="mt-6 field-error">This list could not be loaded. Refresh to try again.</p>}
+      {def.orderable && rows.length > 1 && (
+        <p className="mt-2 text-sm text-muted">
+          Drag the handle (or focus it and use the arrow keys) to change the order on the site.
+        </p>
+      )}
+      {isError && (
+        <p className="mt-6 field-error">This list could not be loaded. Refresh to try again.</p>
+      )}
       {!isPending && rows.length === 0 && (
         <div className="glass mt-8 rounded-md p-8">
           <p className="font-medium">No {def.title.toLowerCase()} yet</p>
-          <p className="mt-1 text-sm text-muted">Create the first {def.singular} and it will appear on the site once published.</p>
+          <p className="mt-1 text-sm text-muted">
+            Create the first {def.singular} and it will appear on the site once published.
+          </p>
         </div>
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -132,7 +216,8 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                 onEdit={() => setEditing(r)}
                 onTogglePublish={() => toggle.mutate(r)}
                 onDelete={() => {
-                  if (window.confirm(`Delete this ${def.singular}? This can't be undone.`)) remove.mutate(r.id);
+                  if (window.confirm(`Delete this ${def.singular}? This can't be undone.`))
+                    remove.mutate(r.id);
                 }}
               />
             ))}
