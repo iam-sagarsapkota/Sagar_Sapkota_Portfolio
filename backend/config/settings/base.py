@@ -55,6 +55,7 @@ MIDDLEWARE = [
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "apps.core.middleware.DashboardHostMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_otp.middleware.OTPMiddleware",
@@ -148,6 +149,8 @@ OTP_TOTP_ISSUER = "sagarsapkota.work"
 # The Django admin requires a verified OTP device (django_otp.admin.OTPAdminSite).
 ADMIN_REQUIRE_OTP = True
 DJANGO_ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")
+# The only host that serves the dashboard and its endpoints. Empty = any host (dev, tests).
+DASHBOARD_HOST = env("DASHBOARD_HOST", default="")
 
 # ── i18n ─────────────────────────────────────────────────────
 LANGUAGE_CODE = "en-us"

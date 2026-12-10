@@ -82,7 +82,9 @@ Migrations and `check --deploy` run automatically when the backend starts.
 ## 4. Verify
 
 - https://sagarsapkota.work loads; http:// redirects to https://.
-- Sign in at https://sagarsapkota.work/dashboard (password, then the 6-digit code).
+- Sign in at https://logindash.sagarsapkota.work (password, then the 6-digit code). The dashboard
+  and its endpoints answer only on that subdomain; on sagarsapkota.work they are a 404.
+  Cloudflare: the tunnel needs a public hostname `logindash` → `http://nginx:8080`.
 - On the server (as the admin user): `sudo ss -tulpn` shows only SSH listening publicly.
 - https://securityheaders.com and https://www.ssllabs.com/ssltest/ for the domain.
 - Send yourself a message through the contact form.

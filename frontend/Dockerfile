@@ -22,7 +22,7 @@ RUN apk upgrade --no-cache
 USER 101
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx/nginx.conf /etc/nginx/templates/default.conf.template
-COPY nginx/security-headers.conf /etc/nginx/security-headers.conf
+COPY nginx/security-headers.conf nginx/proxy-django.conf /etc/nginx/
 # Only substitute our variable; nginx's own $variables stay untouched.
 ENV NGINX_ENVSUBST_FILTER=DJANGO_ADMIN_URL
 EXPOSE 8080

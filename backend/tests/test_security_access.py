@@ -85,3 +85,36 @@ def test_security_headers_present(api):
 def test_unknown_url_is_json_404(api):
     resp = api.get("/api/v1/nope/")
     assert resp.status_code == 404
+
+
+DASH = "logindash.example.test"
+
+
+@pytest.fixture
+def dashboard_host(settings):
+    settings.DASHBOARD_HOST = DASH
+    settings.ALLOWED_HOSTS = ["example.test", DASH]
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/api/v1/auth/me/", "/api/v1/auth/login/", "/api/v1/admin-api/overview/"],
+)
+def test_dashboard_endpoints_hidden_on_public_host(admin_client, dashboard_host, path):
+    res = admin_client.get(path, HTTP_HOST="example.test")
+    assert res.status_code == 404
+
+
+def test_django_admin_hidden_on_public_host(admin_client, dashboard_host, settings):
+    res = admin_client.get("/" + settings.DJANGO_ADMIN_URL, HTTP_HOST="example.test")
+    assert res.status_code == 404
+
+
+def test_dashboard_endpoints_served_on_dashboard_host(admin_client, dashboard_host):
+    assert admin_client.get("/api/v1/auth/me/", HTTP_HOST=DASH).status_code == 200
+    assert admin_client.get("/api/v1/admin-api/overview/", HTTP_HOST=DASH).status_code == 200
+
+
+def test_csrf_and_public_api_stay_on_public_host(api, dashboard_host, db):
+    assert api.get("/api/v1/auth/csrf/", HTTP_HOST="example.test").status_code == 200
+    assert api.get("/api/v1/public/site/", HTTP_HOST="example.test").status_code == 200
