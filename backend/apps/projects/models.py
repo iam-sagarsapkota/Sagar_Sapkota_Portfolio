@@ -1,7 +1,10 @@
+from django.core.validators import MaxValueValidator
 from django.db import models
 
 from apps.core.models import OrderedPublishable, RichTextMixin, TimeStampedModel
 from apps.core.uploads import image_upload_to
+
+from .github import validate_repo
 
 
 class Tag(TimeStampedModel):
@@ -50,3 +53,18 @@ class ProjectImage(OrderedPublishable):
 
     class Meta(OrderedPublishable.Meta):
         pass
+
+
+class OngoingProject(OrderedPublishable):
+    """Work in progress, shown with live commits from its public GitHub repo."""
+
+    title = models.CharField(max_length=120)
+    repo = models.CharField(max_length=140, validators=[validate_repo], help_text="owner/name")
+    description = models.TextField(max_length=500, blank=True)
+    progress = models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(100)])
+
+    class Meta(OrderedPublishable.Meta):
+        pass
+
+    def __str__(self) -> str:
+        return self.title

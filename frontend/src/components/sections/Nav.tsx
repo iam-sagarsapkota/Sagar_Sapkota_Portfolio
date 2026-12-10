@@ -11,6 +11,7 @@ const WORKSPACES = [
   { id: "skills", label: "skills" },
   { id: "experience", label: "experience" },
   { id: "work", label: "work" },
+  { id: "wip", label: "wip" },
   { id: "contact", label: "contact" },
 ];
 const IDS = WORKSPACES.map((w) => w.id);

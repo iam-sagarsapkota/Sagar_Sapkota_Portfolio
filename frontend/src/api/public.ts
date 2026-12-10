@@ -5,6 +5,7 @@ import type {
   BlogPost,
   BlogPostSummary,
   ExperiencePayload,
+  OngoingProject,
   ProjectDetail,
   ProjectPage,
   SitePayload,
@@ -49,6 +50,12 @@ export const projectQuery = (slug: string) =>
     queryFn: () => api<ProjectDetail>(`/public/projects/${encodeURIComponent(slug)}/`),
     staleTime: minutes(5),
   });
+
+export const ongoingQuery = queryOptions({
+  queryKey: ["public", "ongoing"],
+  queryFn: () => api<OngoingProject[]>("/public/ongoing/"),
+  staleTime: minutes(5),
+});
 
 export const testimonialsQuery = queryOptions({
   queryKey: ["public", "testimonials"],
