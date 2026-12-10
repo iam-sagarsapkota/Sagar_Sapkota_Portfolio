@@ -436,7 +436,9 @@
     font-size: 0.75rem;
     line-height: 1.2;
     text-align: center;
-    overflow-wrap: anywhere;
+    /* Break long single words at a proper hyphen ("Communica-tion"), not mid-letter. */
+    overflow-wrap: break-word;
+    hyphens: auto;
     color: var(--c-muted);
     transition: color 0.25s ease;
   }
