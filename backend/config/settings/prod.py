@@ -13,8 +13,10 @@ SECRET_KEY = env("DJANGO_SECRET_KEY")  # 50+ random chars; required
 if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("change-me"):
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be a random value of 50+ characters.")
 
-ALLOWED_HOSTS = ["sagarsapkota.work", "www.sagarsapkota.work"]
-CSRF_TRUSTED_ORIGINS = ["https://sagarsapkota.work", "https://www.sagarsapkota.work"]
+# The dashboard lives on its own subdomain; its endpoints 404 on the public hosts.
+DASHBOARD_HOST = "logindash.sagarsapkota.work"
+ALLOWED_HOSTS = ["sagarsapkota.work", "www.sagarsapkota.work", DASHBOARD_HOST]
+CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS]
 
 # HTTPS (TLS terminates at Cloudflare; trust its forwarded proto header only)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

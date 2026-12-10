@@ -8,6 +8,12 @@ import { ThemeToggle } from "../../components/ui/ThemeToggle";
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-lg px-3 py-2 text-sm ${isActive ? "bg-primary/20 font-semibold text-ink" : "text-muted hover:text-ink"}`;
 
+// In production the dashboard is on its own subdomain (logindash.<domain>);
+// the public site is the bare domain. Locally both are the same origin.
+const PUBLIC_SITE = window.location.hostname.startsWith("logindash.")
+  ? `https://${window.location.hostname.slice("logindash.".length)}/`
+  : "/";
+
 export function DashboardLayout() {
   const qc = useQueryClient();
   const location = useLocation();
@@ -77,7 +83,7 @@ export function DashboardLayout() {
             </li>
             <li>
               <a
-                href="/"
+                href={PUBLIC_SITE}
                 target="_blank"
                 rel="noopener"
                 className="block rounded-lg px-3 py-2 text-sm text-muted hover:text-ink"

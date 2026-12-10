@@ -24,3 +24,27 @@ class PermissionsPolicyMiddleware:
         response = self.get_response(request)
         response.setdefault("Permissions-Policy", settings.PERMISSIONS_POLICY)
         return response
+
+
+class DashboardHostMiddleware:
+    """When DASHBOARD_HOST is set, the dashboard's endpoints (sign-in, 2FA,
+    admin API, Django admin) answer only on that host and are a plain 404
+    everywhere else, so the public site reveals nothing about them. The CSRF
+    cookie endpoint stays public: the contact form needs it."""
+
+    PUBLIC_AUTH_PATHS = ("/api/v1/auth/csrf/",)
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.prefixes = ("/api/v1/admin-api/", "/api/v1/auth/", "/" + settings.DJANGO_ADMIN_URL)
+
+    def __call__(self, request):
+        host = settings.DASHBOARD_HOST
+        if (
+            host
+            and request.path.startswith(self.prefixes)
+            and request.path not in self.PUBLIC_AUTH_PATHS
+            and request.get_host() != host
+        ):
+            return JsonResponse({"detail": "Not found."}, status=404)
+        return self.get_response(request)
