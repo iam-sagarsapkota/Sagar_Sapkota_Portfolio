@@ -47,7 +47,7 @@ export interface ShellData {
 type Group = "portfolio" | "security" | "system";
 const COMMANDS: [name: string, args: string, help: string, group: Group][] = [
   ["about", "", "who I am", "portfolio"],
-  ["skills", "[cat]", "tools + proficiency", "portfolio"],
+  ["skills", "[cat]", "tools I work with", "portfolio"],
   ["experience", "", "work history", "portfolio"],
   ["projects", "", "things I've built", "portfolio"],
   ["open", "<project>", "open a project", "portfolio"],
@@ -172,18 +172,6 @@ export function b64decode(s: string) {
 const FLAG = "flag{n3v3r_trust_th3_cl13nt}";
 const FLAG_FILE = b64encode(rot13(FLAG));
 
-function meter(value: number, cells = 10): Seg[] {
-  const v = Math.max(0, Math.min(100, value));
-  const filled = Math.round((v / 100) * cells);
-  return [
-    t("["),
-    t("|".repeat(filled), "green"),
-    t(" ".repeat(cells - filled)),
-    t("] "),
-    t(`${v}%`.padStart(4), "muted"),
-  ];
-}
-
 const files = (d: ShellData, all = false) => [
   ...(all ? [".flag"] : []),
   "about.md",
@@ -277,10 +265,9 @@ function skills(d: ShellData, arg: string): Result {
       ]),
     );
   }
-  const width = Math.max(...pick.flatMap((c) => c.skills.map((s) => s.name.length))) + 1;
   const block = (c: SkillCategory) => [
     line(t(`${slug(c.name)}/`, "accent", { bold: true })),
-    ...c.skills.map((s) => [t(" " + s.name.padEnd(width)), ...meter(s.proficiency, 8)]),
+    ...c.skills.map((s) => [t(" ▸ ", "green"), t(s.name)]),
   ];
   return { lines: [{ cols: pick.flatMap((c, i) => [...(i ? [blank] : []), ...block(c)]) }] };
 }

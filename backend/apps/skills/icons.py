@@ -93,6 +93,16 @@ SKILL_ICON_SLUGS = frozenset(
         "gunicorn",
         "htmx",
         "selenium",
+        "jupyter",
+        "swagger",
+        "vscode",
+        "excel",
+        "powerpoint",
+        "api",
+        "charts",
+        "communication",
+        "analysis",
+        "teamwork",
     }
 )
 

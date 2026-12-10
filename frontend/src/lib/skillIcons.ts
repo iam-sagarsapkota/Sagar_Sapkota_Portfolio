@@ -1,7 +1,10 @@
 // AUTO-MAINTAINED REGISTRY — keep keys in sync with backend/apps/skills/icons.py
 // (CI runs scripts/check_icon_registry.py to verify).
 import type { IconType } from "react-icons";
-import { FaCode } from "react-icons/fa6";
+import { FaChartLine, FaCode, FaComments, FaMagnifyingGlassChart, FaUsers } from "react-icons/fa6";
+import { PiMicrosoftExcelLogo, PiMicrosoftPowerpointLogo } from "react-icons/pi";
+import { TbApi } from "react-icons/tb";
+import { VscVscode } from "react-icons/vsc";
 import {
   SiPython,
   SiDjango,
@@ -88,6 +91,8 @@ import {
   SiGunicorn,
   SiHtmx,
   SiSelenium,
+  SiJupyter,
+  SiSwagger,
 } from "react-icons/si";
 
 export interface SkillIcon {
@@ -182,6 +187,16 @@ export const SKILL_ICONS: Record<string, SkillIcon> = {
   gunicorn: { Icon: SiGunicorn, label: "Gunicorn", color: "#499848" },
   htmx: { Icon: SiHtmx, label: "Htmx", color: "#3366CC" },
   selenium: { Icon: SiSelenium, label: "Selenium", color: "#43B02A" },
+  jupyter: { Icon: SiJupyter, label: "Jupyter", color: "#F37626" },
+  swagger: { Icon: SiSwagger, label: "Swagger", color: "#85EA2D" },
+  vscode: { Icon: VscVscode, label: "VS Code", color: "#007ACC" },
+  excel: { Icon: PiMicrosoftExcelLogo, label: "Excel", color: "#217346" },
+  powerpoint: { Icon: PiMicrosoftPowerpointLogo, label: "PowerPoint", color: "#D24726" },
+  api: { Icon: TbApi, label: "API", color: "#0EA5E9" },
+  charts: { Icon: FaChartLine, label: "Charts", color: "#3B82F6" },
+  communication: { Icon: FaComments, label: "Communication", color: "#F59E0B" },
+  analysis: { Icon: FaMagnifyingGlassChart, label: "Analysis", color: "#8B5CF6" },
+  teamwork: { Icon: FaUsers, label: "Teamwork", color: "#10B981" },
 };
 
 export const FALLBACK_ICON: SkillIcon = { Icon: FaCode, label: "Code", color: "#a78bfa" };

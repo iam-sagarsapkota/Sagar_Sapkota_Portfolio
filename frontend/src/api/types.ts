@@ -42,8 +42,6 @@ export interface Skill {
   id: number;
   name: string;
   icon_slug: string;
-  proficiency: number;
-  years_used: number;
   is_featured: boolean;
 }
 

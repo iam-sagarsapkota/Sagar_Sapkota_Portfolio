@@ -43,8 +43,6 @@ const data: ShellData = {
           id: 1,
           name: "Django",
           icon_slug: "django",
-          proficiency: 90,
-          years_used: 4,
           is_featured: true,
         },
       ],
@@ -84,7 +82,8 @@ describe("psh", () => {
   it("uses profile data, not hard-coded text", () => {
     expect(text(run("about", data))).toContain("Ada Lovelace");
     expect(text(run("neofetch", data))).toContain("ada@example.test");
-    expect(text(run("skills back-end", data))).toMatch(/Django\s+\[\|{7}\s\]\s+90%/);
+    expect(text(run("skills back-end", data))).toMatch(/back-end\/\s+▸ Django/);
+    expect(text(run("skills back-end", data))).not.toMatch(/%/);
   });
 
   it("only links https and mailto URLs", () => {
