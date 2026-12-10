@@ -4,10 +4,12 @@ from django.db.models import Prefetch
 from apps.core.public import PublicAPIView
 from apps.core.viewsets import AdminModelViewSet
 
-from .models import Project, ProjectImage, Tag
+from .models import OngoingProject, Project, ProjectImage, Tag
 from .serializers import (
+    AdminOngoingProjectSerializer,
     AdminProjectImageSerializer,
     AdminProjectSerializer,
+    PublicOngoingProjectSerializer,
     PublicProjectDetailSerializer,
     PublicProjectListSerializer,
     TagSerializer,
@@ -84,3 +86,16 @@ class AdminProjectImageViewSet(AdminModelViewSet):
 class AdminTagViewSet(AdminModelViewSet):
     queryset = Tag.objects.order_by("name")
     serializer_class = TagSerializer
+
+
+class PublicOngoingProjectsView(PublicAPIView):
+    cache_key = "ongoing"
+
+    def build(self, request, **kwargs):
+        published = OngoingProject.objects.filter(is_published=True)
+        return PublicOngoingProjectSerializer(published, many=True).data
+
+
+class AdminOngoingProjectViewSet(AdminModelViewSet):
+    queryset = OngoingProject.objects.all()
+    serializer_class = AdminOngoingProjectSerializer

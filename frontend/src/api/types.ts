@@ -124,6 +124,24 @@ export interface ProjectPage {
   results: ProjectSummary[];
 }
 
+export interface Commit {
+  sha: string;
+  message: string;
+  date: string | null;
+  url: string;
+}
+
+export interface OngoingProject {
+  id: number;
+  title: string;
+  description: string;
+  progress: number;
+  repo: string;
+  repo_url: string;
+  /** null when GitHub couldn't be reached and nothing is cached yet */
+  github: { commits: Commit[]; total_commits: number; last_commit_at: string | null } | null;
+}
+
 export interface Testimonial {
   id: number;
   author_name: string;

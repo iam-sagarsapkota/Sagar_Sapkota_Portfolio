@@ -17,6 +17,7 @@ ADMIN_LIST_URLS = [
     "/api/v1/admin-api/projects/",
     "/api/v1/admin-api/project-images/",
     "/api/v1/admin-api/tags/",
+    "/api/v1/admin-api/ongoing-projects/",
     "/api/v1/admin-api/testimonials/",
     "/api/v1/admin-api/blog-posts/",
     "/api/v1/admin-api/messages/",

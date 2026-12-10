@@ -113,7 +113,9 @@
     /* Infinite animations would still flicker at 0.001ms: stop them outright. */
     .caret::after,
     .print,
-    .skill-tile-icon {
+    .skill-tile-icon,
+    .wip-fill,
+    .wip-dot::after {
       animation: none !important;
     }
   }
@@ -448,6 +450,68 @@
     }
     50% {
       translate: 0 -4px;
+    }
+  }
+}
+
+/* ── Ongoing projects ── */
+@layer components {
+  .wip-track {
+    height: 0.5rem;
+    overflow: hidden;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg);
+  }
+  .wip-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--c-green) 0 6px,
+      color-mix(in oklab, var(--c-green) 75%, var(--c-bg)) 6px 12px
+    );
+    background-size: 17px 17px;
+    transform-origin: left;
+    /* Fills in once, then the stripes keep slowly moving: work in progress. */
+    animation:
+      wip-grow 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+      wip-stripes 1.2s linear infinite;
+  }
+  @keyframes wip-grow {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes wip-stripes {
+    to {
+      background-position: 17px 0;
+    }
+  }
+  .wip-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+  .wip-dot {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--c-green);
+  }
+  .wip-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--c-green);
+    animation: wip-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes wip-ping {
+    75%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
     }
   }
 }

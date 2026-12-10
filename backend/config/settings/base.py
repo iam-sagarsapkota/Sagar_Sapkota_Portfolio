@@ -151,6 +151,8 @@ ADMIN_REQUIRE_OTP = True
 DJANGO_ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")
 # The only host that serves the dashboard and its endpoints. Empty = any host (dev, tests).
 DASHBOARD_HOST = env("DASHBOARD_HOST", default="")
+# Optional: raises the GitHub API limit for the ongoing-projects section (public repos need no token).
+GITHUB_TOKEN = env("GITHUB_TOKEN", default="")
 
 # ── i18n ─────────────────────────────────────────────────────
 LANGUAGE_CODE = "en-us"

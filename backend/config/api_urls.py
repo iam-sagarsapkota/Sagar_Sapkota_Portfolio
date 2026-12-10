@@ -18,9 +18,11 @@ from apps.experience.views import (
 )
 from apps.profiles.views import AdminProfileViewSet, AdminSocialLinkViewSet
 from apps.projects.views import (
+    AdminOngoingProjectViewSet,
     AdminProjectImageViewSet,
     AdminProjectViewSet,
     AdminTagViewSet,
+    PublicOngoingProjectsView,
     PublicProjectDetailView,
     PublicProjectListView,
 )
@@ -38,6 +40,7 @@ router.register("certifications", AdminCertificationViewSet, basename="admin-cer
 router.register("projects", AdminProjectViewSet, basename="admin-project")
 router.register("project-images", AdminProjectImageViewSet, basename="admin-project-image")
 router.register("tags", AdminTagViewSet, basename="admin-tag")
+router.register("ongoing-projects", AdminOngoingProjectViewSet, basename="admin-ongoing-project")
 router.register("testimonials", AdminTestimonialViewSet, basename="admin-testimonial")
 router.register("blog-posts", AdminBlogPostViewSet, basename="admin-blog-post")
 router.register("messages", AdminContactMessageViewSet, basename="admin-message")
@@ -51,6 +54,7 @@ public = [
     path("experience/", PublicExperienceView.as_view(), name="public-experience"),
     path("projects/", PublicProjectListView.as_view(), name="public-projects"),
     path("projects/<slug:slug>/", PublicProjectDetailView.as_view(), name="public-project-detail"),
+    path("ongoing/", PublicOngoingProjectsView.as_view(), name="public-ongoing"),
     path("testimonials/", PublicTestimonialsView.as_view(), name="public-testimonials"),
     path("blog/", PublicBlogListView.as_view(), name="public-blog"),
     path("blog/<slug:slug>/", PublicBlogDetailView.as_view(), name="public-blog-detail"),

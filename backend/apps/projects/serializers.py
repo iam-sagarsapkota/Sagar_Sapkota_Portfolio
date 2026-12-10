@@ -1,9 +1,11 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from apps.core.fields import CleanImageField, HttpsURLField
 from apps.skills.serializers import PublicSkillSerializer
 
-from .models import Project, ProjectImage, Tag
+from .github import normalize_repo, repo_activity
+from .models import OngoingProject, Project, ProjectImage, Tag
 
 
 class TagSerializer(serializers.ModelSerializer):
@@ -98,3 +100,34 @@ class AdminProjectImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProjectImage
         fields = ["id", "project", "image", "caption", "alt_text", "order", "is_published"]
+
+
+class PublicOngoingProjectSerializer(serializers.ModelSerializer):
+    repo_url = serializers.SerializerMethodField()
+    github = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OngoingProject
+        fields = ["id", "title", "description", "progress", "repo", "repo_url", "github"]
+
+    def get_repo_url(self, obj) -> str:
+        return f"https://github.com/{obj.repo}"
+
+    def get_github(self, obj) -> dict | None:
+        return repo_activity(obj.repo)
+
+
+class AdminOngoingProjectSerializer(serializers.ModelSerializer):
+    # Declared so a pasted URL reaches validate_repo before the model's strict owner/name check.
+    repo = serializers.CharField(max_length=200)
+
+    class Meta:
+        model = OngoingProject
+        fields = ["id", "title", "repo", "description", "progress", "order", "is_published"]
+
+    def validate_repo(self, value: str) -> str:
+        # Accept a pasted github.com URL; store owner/name.
+        try:
+            return normalize_repo(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
