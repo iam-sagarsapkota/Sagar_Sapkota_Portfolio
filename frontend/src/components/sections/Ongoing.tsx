@@ -106,7 +106,8 @@ export function Ongoing({ items }: { items: OngoingProject[] }) {
       <h2 id="wip-title" className="section-title">
         Currently building
       </h2>
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Two per row once there are two; a single project uses the full width. */}
+      <div className={`mt-10 grid grid-cols-1 gap-6 ${items.length > 1 ? "lg:grid-cols-2" : ""}`}>
         {items.map((item) => (
           <OngoingCard key={item.id} item={item} />
         ))}

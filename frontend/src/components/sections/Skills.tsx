@@ -41,13 +41,19 @@ export function Skills({ categories }: { categories: SkillCategory[] }) {
       <h2 id="skills-title" className="section-title">
         Tools I work with every day
       </h2>
-      <div className="mt-10 grid grid-cols-1 gap-10 xl:grid-cols-2">
+      {/* One full-width row per category: name on the left, icons on one shared
+          grid on the right, so rows line up and no column is left half empty. */}
+      <div className="mt-10 divide-y divide-line border-y border-line">
         {withSkills.map((cat) => (
-          <div key={cat.id}>
-            <h3 className="font-mono text-sm font-semibold text-accent">
+          <div
+            key={cat.id}
+            className="grid gap-4 py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:items-start md:gap-8"
+          >
+            <h3 className="font-mono text-sm font-semibold text-accent md:pt-3">
               {cat.name.toLowerCase().replace(/\s+/g, "-")}/
+              <span className="ml-2 font-normal text-muted">{cat.skills.length}</span>
             </h3>
-            <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-3">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-3">
               {cat.skills.map((skill, i) => (
                 <SkillTile key={skill.id} skill={skill} index={i} />
               ))}
