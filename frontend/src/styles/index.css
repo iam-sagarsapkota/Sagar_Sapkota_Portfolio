@@ -112,7 +112,8 @@
     }
     /* Infinite animations would still flicker at 0.001ms: stop them outright. */
     .caret::after,
-    .print {
+    .print,
+    .skill-tile-icon {
       animation: none !important;
     }
   }
@@ -383,6 +384,70 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+}
+
+/* ── Skills: live brand-icon tiles ── */
+@layer components {
+  .skill-tile {
+    /* Brand color, nudged toward the theme's ink so yellows stay readable on
+       light and dark blues on dark. */
+    --tint: color-mix(in oklab, var(--brand) 78%, var(--c-ink));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 1.1rem 0.5rem 0.8rem;
+    border: 1px solid var(--c-line);
+    border-radius: 4px;
+    background: color-mix(in oklab, var(--brand) 5%, transparent);
+    transition:
+      translate 0.25s ease,
+      border-color 0.25s ease,
+      background-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .skill-tile:hover {
+    translate: 0 -3px;
+    border-color: var(--tint);
+    background: color-mix(in oklab, var(--brand) 12%, transparent);
+    box-shadow: 0 10px 24px -12px var(--tint);
+  }
+  .skill-tile-icon {
+    display: inline-flex;
+    color: var(--tint);
+    /* Each tile bobs on its own phase, so the grid breathes instead of marching. */
+    animation: skill-float 4.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.55s);
+    transition:
+      scale 0.25s ease,
+      filter 0.25s ease;
+  }
+  .skill-tile:hover .skill-tile-icon {
+    scale: 1.15;
+    filter: drop-shadow(0 0 10px color-mix(in oklab, var(--brand) 55%, transparent));
+  }
+  .skill-tile-name {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--c-muted);
+    transition: color 0.25s ease;
+  }
+  .skill-tile:hover .skill-tile-name {
+    color: var(--c-ink);
+  }
+  @keyframes skill-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -4px;
     }
   }
 }

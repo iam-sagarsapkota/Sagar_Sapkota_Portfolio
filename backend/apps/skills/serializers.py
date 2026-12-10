@@ -6,7 +6,7 @@ from .models import Skill, SkillCategory
 class PublicSkillSerializer(serializers.ModelSerializer):
     class Meta:
         model = Skill
-        fields = ["id", "name", "icon_slug", "proficiency", "years_used", "is_featured"]
+        fields = ["id", "name", "icon_slug", "is_featured"]
 
 
 class PublicSkillCategorySerializer(serializers.ModelSerializer):
@@ -35,8 +35,6 @@ class AdminSkillSerializer(serializers.ModelSerializer):
             "category",
             "name",
             "icon_slug",
-            "proficiency",
-            "years_used",
             "is_featured",
             "order",
             "is_published",

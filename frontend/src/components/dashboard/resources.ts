@@ -149,8 +149,6 @@ export const RESOURCES: ResourceDef[] = [
       },
       { name: "name", label: "Name", type: "text", required: true, max: 60 },
       { name: "icon_slug", label: "Icon", type: "skill-icon" },
-      { name: "proficiency", label: "Proficiency (0–100)", type: "number", min: 0, max: 100 },
-      { name: "years_used", label: "Years used", type: "number", min: 0, max: 60 },
       { name: "is_featured", label: "Show as a project filter", type: "boolean" },
     ],
   },
