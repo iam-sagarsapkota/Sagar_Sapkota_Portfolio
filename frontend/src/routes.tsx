@@ -10,8 +10,7 @@ import { PublicLayout } from "./pages/PublicLayout";
 // site nginx already answers /dashboard with a 404, but it serves the app shell as the
 // 404 body, so the router must not know the dashboard routes there either: otherwise
 // /dashboard/login would still render the sign-in form. Local dev keeps them.
-const DASHBOARD_ENABLED =
-  import.meta.env.DEV || window.location.hostname.startsWith("logindash.");
+const DASHBOARD_ENABLED = import.meta.env.DEV || window.location.hostname.startsWith("logindash.");
 
 const dashboardRoutes = DASHBOARD_ENABLED
   ? [
