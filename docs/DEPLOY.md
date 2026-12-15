@@ -77,6 +77,10 @@ docker compose -f compose.prod.yml exec backend python manage.py createsuperuser
 docker compose -f compose.prod.yml exec backend python manage.py setup_totp <username>
 ```
 
+The dashboard signs in with the superuser's **email** (give one to `createsuperuser`; it must not be
+shared with another staff account). To set or change it later:
+`docker compose -f compose.prod.yml exec backend python manage.py shell -c "from django.contrib.auth import get_user_model as g; u=g().objects.get(username='<username>'); u.email='<email>'; u.save()"`
+
 Migrations and `check --deploy` run automatically when the backend starts.
 
 ## 4. Verify
