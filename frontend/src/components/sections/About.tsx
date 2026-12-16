@@ -28,6 +28,9 @@ function CountUp({ value }: { value: number }) {
   return <span ref={ref}>{reduced ? value : shown}</span>;
 }
 
+// One column per stat, so a hidden stat (e.g. no projects yet) leaves no empty cell.
+const STAT_COLS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" };
+
 export function About({
   profile,
   projectCount,
@@ -67,7 +70,9 @@ export function About({
             <p className="mt-6 max-w-[68ch] text-lg text-muted">{profile.short_bio}</p>
           )}
           {stats.length > 0 && (
-            <dl className="mt-10 grid gap-px overflow-hidden rounded-[4px] border border-line bg-line grid-cols-3">
+            <dl
+              className={`mt-10 grid gap-px overflow-hidden rounded-[4px] border border-line bg-line ${STAT_COLS[stats.length]}`}
+            >
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse justify-end bg-win p-3 sm:p-4">
                   <dt className="mt-1 text-xs text-muted sm:text-sm">{s.label}</dt>

@@ -24,6 +24,7 @@ import {
   SiRedis,
   SiSqlite,
   SiDocker,
+  SiAkamai,
   SiKubernetes,
   SiNginx,
   SiGit,
@@ -128,6 +129,8 @@ export const SKILL_ICONS: Record<string, SkillIcon> = {
   githubactions: { Icon: SiGithubactions, label: "Githubactions", color: "#2088FF" },
   linux: { Icon: SiLinux, label: "Linux", color: "#FCC624" },
   ubuntu: { Icon: SiUbuntu, label: "Ubuntu", color: "#E95420" },
+  // Linode is Akamai Cloud now; its mark is the Akamai wave.
+  linode: { Icon: SiAkamai, label: "Linode (Akamai Cloud)", color: "#0096D6" },
   googlecloud: { Icon: SiGooglecloud, label: "Googlecloud", color: "#4285F4" },
   cloudflare: { Icon: SiCloudflare, label: "Cloudflare", color: "#F38020" },
   fastapi: { Icon: SiFastapi, label: "Fastapi", color: "#009688" },

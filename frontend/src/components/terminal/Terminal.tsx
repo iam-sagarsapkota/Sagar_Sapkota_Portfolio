@@ -24,6 +24,7 @@ import {
   suggest,
   type Tone,
 } from "../../lib/shell";
+import { HimalayaLogo } from "../ui/HimalayaLogo";
 
 const TONE: Record<Tone, string> = {
   muted: "text-muted",
@@ -83,9 +84,17 @@ function Segment({ seg, onRun }: { seg: Seg; onRun: (c: string) => void }) {
   return <span className={cls}>{seg.text}</span>;
 }
 
-function Row({ segs, onRun }: { segs: Seg[]; onRun: (c: string) => void }) {
+function Row({
+  segs,
+  onRun,
+  className = "",
+}: {
+  segs: Seg[];
+  onRun: (c: string) => void;
+  className?: string;
+}) {
   return (
-    <p className="min-h-[1.5em] break-inside-avoid whitespace-pre-wrap break-words">
+    <p className={`min-h-[1.5em] break-inside-avoid whitespace-pre-wrap break-words ${className}`}>
       {segs.map((seg, j) => (
         <Segment key={j} seg={seg} onRun={onRun} />
       ))}
@@ -286,6 +295,16 @@ export function Terminal({ data }: { data: Omit<ShellData, "history" | "host"> }
               {entry.lines.map((l, i) =>
                 Array.isArray(l) ? (
                   <Row key={i} segs={l} onRun={exec} />
+                ) : "fetch" in l ? (
+                  <div key={i} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-1">
+                    <HimalayaLogo className="w-28 shrink-0 sm:w-32" />
+                    <div className="min-w-[15rem] flex-1">
+                      {l.fetch.map((segs, k) => (
+                        // A wrapped value lines up under itself, not under its key.
+                        <Row key={k} segs={segs} onRun={exec} className="pl-[8ch] -indent-[8ch]" />
+                      ))}
+                    </div>
+                  </div>
                 ) : (
                   <div key={i} className="gap-x-8 md:columns-2">
                     {l.cols.map((segs, k) => (

@@ -20,8 +20,12 @@ export interface Seg {
   /** A command to run when the segment is clicked. */
   run?: string;
 }
-/** A text line, or a block of lines laid out in two columns on wide screens. */
-export type Line = Seg[] | { cols: Seg[][] };
+/**
+ * A text line; a block of lines laid out in two columns on wide screens; or
+ * neofetch info lines, drawn beside the site logo (below it when the pane is
+ * too narrow for both).
+ */
+export type Line = Seg[] | { cols: Seg[][] } | { fetch: Seg[][] };
 export type Effect =
   | { kind: "clear" }
   | { kind: "scroll"; id: string }
@@ -202,15 +206,6 @@ export function neofetch(d: ShellData): Result {
   const p = d.profile;
   const user = userName(p);
   const skillCount = d.skills.reduce((n, c) => n + c.skills.length, 0);
-  const art = [
-    "    .--.    ",
-    "   |o_o |   ",
-    "   |:_/ |   ",
-    "  //   \\ \\  ",
-    " (|     | ) ",
-    "/'\\_   _/`\\ ",
-    "\\___)=(___/ ",
-  ];
   const kv = (k: string, v: Seg | string) => line(t(k.padEnd(8), "accent"), v);
   const info: Seg[][] = [
     line(t(`${user}@${d.host}`, "primary", { bold: true })),
@@ -224,11 +219,7 @@ export function neofetch(d: ShellData): Result {
       t("██", tone),
     ),
   ];
-  const rows = Math.max(art.length, info.length);
-  const lines: Seg[][] = [];
-  for (let i = 0; i < rows; i++)
-    lines.push([t(art[i] ?? " ".repeat(12), "primary"), t(" "), ...(info[i] ?? [])]);
-  return { lines };
+  return { lines: [{ fetch: info }] };
 }
 
 function about(d: ShellData): Result {
