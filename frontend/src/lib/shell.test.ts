@@ -67,7 +67,8 @@ const data: ShellData = {
   host: "example.test",
   history: [],
 };
-const rows = (lines: Line[]): Seg[][] => lines.flatMap((l) => (Array.isArray(l) ? [l] : l.cols));
+const rows = (lines: Line[]): Seg[][] =>
+  lines.flatMap((l) => (Array.isArray(l) ? [l] : "fetch" in l ? l.fetch : l.cols));
 const text = (r: { lines: Line[] }) =>
   rows(r.lines)
     .map((l) => l.map((s) => s.text).join(""))

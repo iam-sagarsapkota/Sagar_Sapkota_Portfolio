@@ -34,6 +34,7 @@ SKILL_ICON_SLUGS = frozenset(
         "githubactions",
         "linux",
         "ubuntu",
+        "linode",
         "googlecloud",
         "cloudflare",
         "fastapi",

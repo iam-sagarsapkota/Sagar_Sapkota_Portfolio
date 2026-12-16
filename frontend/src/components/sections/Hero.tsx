@@ -84,7 +84,7 @@ export function Hero({ shell }: { shell: Omit<ShellData, "history" | "host"> }) 
         title="psh: interactive shell"
         labelledBy="shell-title"
         className="flex flex-col"
-        bodyClassName="relative h-[24rem] lg:h-auto lg:min-h-[26rem] lg:flex-1"
+        bodyClassName="relative h-[26rem] sm:h-[24rem] lg:h-auto lg:min-h-[26rem] lg:flex-1"
       >
         <h2 id="shell-title" className="sr-only">
           Interactive terminal
