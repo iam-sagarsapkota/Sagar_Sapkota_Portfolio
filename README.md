@@ -46,7 +46,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 
 # End-to-end (needs the dev stack running)
 npx playwright install chromium
-E2E_USERNAME=… E2E_PASSWORD=… E2E_TOTP_SECRET=… npx playwright test
+E2E_EMAIL=… E2E_PASSWORD=… E2E_TOTP_SECRET=… npx playwright test
 ```
 
 Install the git hooks once: `pip install pre-commit && pre-commit install`.

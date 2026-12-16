@@ -2,12 +2,12 @@ import { expect, test } from "@playwright/test";
 
 import { totp } from "./totp";
 
-const user = process.env.E2E_USERNAME;
+const user = process.env.E2E_EMAIL;
 const password = process.env.E2E_PASSWORD;
 const secret = process.env.E2E_TOTP_SECRET;
 
 test.describe("dashboard", () => {
-  test.skip(!user || !password || !secret, "Set E2E_USERNAME, E2E_PASSWORD, E2E_TOTP_SECRET");
+  test.skip(!user || !password || !secret, "Set E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET");
   test.describe.configure({ mode: "serial" });
 
   test("dashboard requires login", async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe("dashboard", () => {
 
   test("login + 2FA, edit the public email, see it on the live site", async ({ page }) => {
     await page.goto("/dashboard/login");
-    await page.getByLabel("Username").fill(user!);
+    await page.getByLabel("Email").fill(user!);
     await page.getByLabel("Password").fill(password!);
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel("Code").fill(totp(secret!));

@@ -9,10 +9,10 @@ export const meQuery = queryOptions({
   staleTime: 30_000,
 });
 
-export const login = (username: string, password: string) =>
+export const login = (email: string, password: string) =>
   api<Me & { otp_required: boolean; has_device: boolean }>("/auth/login/", {
     method: "POST",
-    body: { username, password },
+    body: { email, password },
   });
 export const verifyOtp = (token: string) =>
   api<Me>("/auth/2fa/verify/", { method: "POST", body: { token } });

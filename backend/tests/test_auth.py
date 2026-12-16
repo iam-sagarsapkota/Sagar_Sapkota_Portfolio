@@ -23,7 +23,7 @@ def _code(device):
 def test_full_login_flow(api, staff_user, totp_device):
     assert api.get("/api/v1/auth/csrf/").cookies.get("csrftoken")
 
-    resp = api.post("/api/v1/auth/login/", {"username": staff_user.username, "password": PASSWORD}, format="json")
+    resp = api.post("/api/v1/auth/login/", {"email": staff_user.email, "password": PASSWORD}, format="json")
     assert resp.status_code == 200
     assert resp.json()["otp_required"] is True and resp.json()["has_device"] is True
     assert resp.json()["otp_verified"] is False
@@ -49,24 +49,43 @@ def test_otp_endpoint_needs_password_step(api):
 
 
 def test_bad_password_generic_message(api, staff_user):
-    resp = api.post("/api/v1/auth/login/", {"username": staff_user.username, "password": "wrong"}, format="json")
-    nouser = api.post("/api/v1/auth/login/", {"username": "ghost", "password": "wrong"}, format="json")
+    resp = api.post("/api/v1/auth/login/", {"email": staff_user.email, "password": "wrong"}, format="json")
+    nouser = api.post("/api/v1/auth/login/", {"email": "ghost@example.com", "password": "wrong"}, format="json")
     assert resp.status_code == nouser.status_code == 400
     assert resp.json() == nouser.json()
+
+
+def test_username_no_longer_signs_in(api, staff_user):
+    resp = api.post("/api/v1/auth/login/", {"username": staff_user.username, "password": PASSWORD}, format="json")
+    assert resp.status_code == 400
+    assert api.get("/api/v1/auth/me/").json()["authenticated"] is False
+
+
+def test_email_is_case_insensitive(api, staff_user):
+    resp = api.post("/api/v1/auth/login/", {"email": staff_user.email.upper(), "password": PASSWORD}, format="json")
+    assert resp.status_code == 200
+
+
+def test_shared_email_cannot_sign_in(api, staff_user):
+    from .factories import UserFactory
+
+    UserFactory(is_staff=True, email=staff_user.email)
+    resp = api.post("/api/v1/auth/login/", {"email": staff_user.email, "password": PASSWORD}, format="json")
+    assert resp.status_code == 400
 
 
 def test_non_staff_cannot_login(api):
     from .factories import UserFactory
 
     user = UserFactory(is_staff=False)
-    resp = api.post("/api/v1/auth/login/", {"username": user.username, "password": PASSWORD}, format="json")
+    resp = api.post("/api/v1/auth/login/", {"email": user.email, "password": PASSWORD}, format="json")
     assert resp.status_code == 400
 
 
 def test_axes_lockout_after_five_failures(api, staff_user, settings):
     for _ in range(5):
-        api.post("/api/v1/auth/login/", {"username": staff_user.username, "password": "nope"}, format="json")
-    resp = api.post("/api/v1/auth/login/", {"username": staff_user.username, "password": PASSWORD}, format="json")
+        api.post("/api/v1/auth/login/", {"email": staff_user.email, "password": "nope"}, format="json")
+    resp = api.post("/api/v1/auth/login/", {"email": staff_user.email, "password": PASSWORD}, format="json")
     assert resp.status_code == 429
     assert resp.json()["error"]["code"] == "locked_out"
 

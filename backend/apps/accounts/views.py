@@ -5,7 +5,7 @@ Flow: GET csrf → POST login (password; session is created but NOT OTP-verified
 """
 
 from django.conf import settings
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.sessions.backends.base import SessionBase
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
@@ -76,15 +76,25 @@ class LoginView(APIView):
     def post(self, request):
         data = LoginSerializer(data=request.data)
         data.is_valid(raise_exception=True)
+        email = data.validated_data["email"]
+        # The dashboard signs in by email. Resolve it to exactly one staff account;
+        # an unknown or shared address still goes through authenticate() with the raw
+        # email, so the password hash runs either way (no timing hint) and axes still
+        # counts the failure against it.
+        matches = list(
+            get_user_model()
+            .objects.filter(email__iexact=email, is_staff=True, is_active=True)
+            .values_list(get_user_model().USERNAME_FIELD, flat=True)[:2]
+        )
         user = authenticate(
             request=request._request,  # required by django-axes
-            username=data.validated_data["username"],
+            username=matches[0] if len(matches) == 1 else email,
             password=data.validated_data["password"],
         )
         if user is None or not user.is_active or not user.is_staff:
-            # One generic message: never reveal whether the username exists.
+            # One generic message: never reveal whether the account exists.
             return Response(
-                {"error": {"code": "invalid_credentials", "message": "Invalid username or password."}},
+                {"error": {"code": "invalid_credentials", "message": "Invalid email or password."}},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         login(request._request, user)  # rotates the session key

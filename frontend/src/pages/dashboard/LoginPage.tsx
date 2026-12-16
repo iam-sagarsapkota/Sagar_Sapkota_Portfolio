@@ -30,7 +30,7 @@ export function LoginPage() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     run(async () => {
-      const res = await login(String(fd.get("username")), String(fd.get("password")));
+      const res = await login(String(fd.get("email")), String(fd.get("password")));
       setNoDevice(!res.has_device);
       setStep("otp");
     });
@@ -58,12 +58,13 @@ export function LoginPage() {
         {step === "password" ? (
           <form className="mt-6 grid gap-4" onSubmit={onPassword}>
             <div>
-              <label className="label" htmlFor="username">
-                Username
+              <label className="label" htmlFor="email">
+                Email
               </label>
               <input
-                id="username"
-                name="username"
+                id="email"
+                name="email"
+                type="email"
                 className="field"
                 autoComplete="username"
                 required
